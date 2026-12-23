@@ -1,7 +1,7 @@
 # Changelog
 
-All notable changes to Muse Deck. Release downloads and checksums are on
-[GitHub Releases](https://github.com/moccalatte/muse-deck/releases).
+All notable changes to Museman. Release downloads and checksums are on
+[GitHub Releases](https://github.com/moccalatte/museman/releases).
 
 ## Unreleased
 
@@ -199,8 +199,8 @@ All notable changes to Muse Deck. Release downloads and checksums are on
 - **Saving media on Android is obvious now.** Long-press a
   photo/video on the Muse page → **Save to phone** or
   **Save, then share…** (Drive, WhatsApp, …). Photos save to
-  the Gallery (Pictures/Muse Deck), videos to the Gallery
-  (Movies/Muse Deck), other files to Downloads — with the real
+  the Gallery (Pictures/Museman), videos to the Gallery
+  (Movies/Museman), other files to Downloads — with the real
   name/extension, never `download.bin`, never overwriting.
   The finished notification names the file and opens it on
   tap; large files show progress; failures offer **Try
@@ -364,13 +364,13 @@ All notable changes to Muse Deck. Release downloads and checksums are on
 ## v0.1.7
 
 - **Fixed: Windows installer failed over a running copy** with "Error
-  opening file for writing: …\Muse Deck\wireproxy.exe — Abort / Retry /
+  opening file for writing: …\Museman\wireproxy.exe — Abort / Retry /
   Ignore". The app, its tray icon, or the wireproxy VPN engine still
   held the install files open. The NSIS installer (and uninstaller)
-  now closes Muse Deck first — politely, then forcibly — targeting
+  now closes Museman first — politely, then forcibly — targeting
   only processes running from the install folder, so another app's
   wireproxy is never touched. If closing still fails, setup asks in
-  plain language ("Close Muse Deck (including its tray icon), then
+  plain language ("Close Museman (including its tray icon), then
   click Retry") instead of showing a raw file path. You no longer
   need to quit the app before upgrading.
 - **New: app language English / Bahasa Indonesia + guided tour.**
@@ -434,7 +434,7 @@ All notable changes to Muse Deck. Release downloads and checksums are on
 
 - **Fixed (again, properly): the import dialog could still extend below the window on Windows**, with its Cancel / Choose .conf buttons unreachable and the body refusing to scroll — windowed or maximized. The dialog layout no longer relies on CSS viewport units or grid centering: it is height-clamped in JS from the measured window size, centers with `margin: auto` inside a scrollable backdrop, and the shell webview is explicitly refit to the window on every resize/DPI change.
 - **The import dialog is compact now**: provider, status, and profile name up front; the step-by-step provider guide is collapsed behind "How to get the .conf" and can no longer push the buttons off-screen.
-- **Single instance**: launching Muse Deck again focuses the running app instead of opening a second copy that could overwrite your saved profiles/accounts.
+- **Single instance**: launching Museman again focuses the running app instead of opening a second copy that could overwrite your saved profiles/accounts.
 - Saved state is harder to lose: unreadable state files now warn loudly instead of silently resetting, and state writes retry on filesystems that refuse rename-over-existing. Diagnostics (click the version note) now include the shell viewport size.
 
 ## v0.1.2

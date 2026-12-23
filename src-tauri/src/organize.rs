@@ -325,7 +325,7 @@ pub fn capture_candidate(raw: &str, baseline: &[String], allow_loopback: bool) -
         })
         .unwrap_or_default();
     let first = segments.first()?;
-    if NON_CHAT_FIRST_SEGMENTS.contains(&first.as_str()) || first.starts_with("__muse-deck") {
+    if NON_CHAT_FIRST_SEGMENTS.contains(&first.as_str()) || first.starts_with("__museman") {
         return None;
     }
     // The new-chat page itself, however it is spelled. This
@@ -539,7 +539,7 @@ mod tests {
             "https://muse.ai/login",
             "https://muse.ai/auth/callback",
             "https://muse.ai/s/share-slug",
-            "https://muse.ai/__muse-deck-agent/working",
+            "https://muse.ai/__museman-agent/working",
             // Foreign / look-alike hosts never capture.
             "https://evil.example/chat/abc",
             "https://muse.ai.evil.example/chat/abc",

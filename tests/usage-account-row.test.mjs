@@ -78,7 +78,7 @@ const usageBlock = [
   scan();
   assert.deepEqual(
     assigns,
-    ["/__muse-deck-agent/usage-w3-a1000"],
+    ["/__museman-agent/usage-w3-a1000"],
     `first scan must send only the usage signal, got ${assigns}`,
   );
   // The deferred status report still goes out on the next scan —
@@ -86,7 +86,7 @@ const usageBlock = [
   scan();
   assert.deepEqual(
     assigns,
-    ["/__muse-deck-agent/usage-w3-a1000", "/__muse-deck-agent/idle"],
+    ["/__museman-agent/usage-w3-a1000", "/__museman-agent/idle"],
     `second scan must send the deferred status, got ${assigns}`,
   );
   console.log("ok - usage signal not overwritten by status send");
@@ -103,7 +103,7 @@ const usageBlock = [
   scan();
   assert.deepEqual(
     assigns,
-    ["/__muse-deck-agent/usage-w3-a1000"],
+    ["/__museman-agent/usage-w3-a1000"],
     `usage after long chat must be found, got ${assigns}`,
   );
   console.log("ok - usage dialog after long chat found");
@@ -119,7 +119,7 @@ const usageBlock = [
   scan();
   assert.deepEqual(
     assigns,
-    ["/__muse-deck-agent/usage-w3-a1500"],
+    ["/__museman-agent/usage-w3-a1500"],
     `percent-left + referral variant must parse, got ${assigns}`,
   );
   console.log("ok - percent-left / referral / comma-decimal wording");
@@ -129,7 +129,7 @@ const usageBlock = [
 {
   const { assigns, scan } = runProbe({ bodyText: "Chat\nhello" });
   scan();
-  assert.deepEqual(assigns, ["/__muse-deck-agent/idle"]);
+  assert.deepEqual(assigns, ["/__museman-agent/idle"]);
   console.log("ok - no usage text, no invented signal");
 }
 

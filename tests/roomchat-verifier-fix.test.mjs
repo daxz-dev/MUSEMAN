@@ -142,7 +142,7 @@ function run(args, env) {
 }
 function spawnWorker(slug, extraEnv = {}) {
   const p = spawn("node", [worker], { env: { ...cleanEnv,
-    ROOM_INVITE: `musedeck://room?room=${slug}&name=Robot&token=t` +
+    ROOM_INVITE: `museman://room?room=${slug}&name=Robot&token=t` +
       `&url=${encodeURIComponent(url)}&anon=anon`,
     AI_BASE_URL: `${url}/v1`, AI_MODEL: "m", AI_API_KEY: "k",
     ROOMCHAT_POLL_MS: "100", AI_TIMEOUT_MS: "2000",

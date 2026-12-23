@@ -183,11 +183,11 @@ fn param<'a>(params: &'a [(String, String)], key: &str) -> Option<&'a str> {
 fn unsupported(lang: &str, what: &str) -> String {
     if lang == "id" {
         format!(
-            "Link ini memakai {what}, yang belum didukung Muse Deck. Yang didukung: VLESS/VMess lewat TCP, WebSocket, gRPC, HTTPUpgrade, atau XHTTP dengan TLS, REALITY (VLESS), atau tanpa TLS. Minta link dengan pengaturan itu ke provider kamu."
+            "Link ini memakai {what}, yang belum didukung Museman. Yang didukung: VLESS/VMess lewat TCP, WebSocket, gRPC, HTTPUpgrade, atau XHTTP dengan TLS, REALITY (VLESS), atau tanpa TLS. Minta link dengan pengaturan itu ke provider kamu."
         )
     } else {
         format!(
-            "This link uses {what}, which Muse Deck does not support yet. Supported: VLESS/VMess over TCP, WebSocket, gRPC, HTTPUpgrade, or XHTTP with TLS, REALITY (VLESS), or no TLS. Ask your provider for a link with those settings."
+            "This link uses {what}, which Museman does not support yet. Supported: VLESS/VMess over TCP, WebSocket, gRPC, HTTPUpgrade, or XHTTP with TLS, REALITY (VLESS), or no TLS. Ask your provider for a link with those settings."
         )
     }
 }
@@ -1016,8 +1016,8 @@ mod tests {
     #[test]
     fn xray_client_config_carries_traffic_locally() {
         use std::io::{Read, Write};
-        let triple = env!("MUSE_DECK_TARGET_TRIPLE");
-        let binary = std::env::var("MUSE_DECK_XRAY")
+        let triple = env!("MUSEMAN_TARGET_TRIPLE");
+        let binary = std::env::var("MUSEMAN_XRAY")
             .map(std::path::PathBuf::from)
             .unwrap_or_else(|_| {
                 std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -1040,7 +1040,7 @@ mod tests {
         });
         let server_port = crate::tunnel::pick_socks_port().unwrap();
         let socks_port = crate::tunnel::pick_socks_port().unwrap();
-        let dir = std::env::temp_dir().join(format!("muse-deck-xray-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("museman-xray-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         // Dummy VLESS-over-WebSocket server (no TLS on loopback).
         let server_config = json!({

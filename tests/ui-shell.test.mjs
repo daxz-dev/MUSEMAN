@@ -56,7 +56,7 @@ ok("all legacy functions keep a control");
 // Single density: no toggle in markup, state, commands or strings.
 // (Comments may mention the removed mode; functional tokens may not.)
 for (const [name, text] of [["index.html", html], ["main.ts", main], ["i18n.ts", i18n], ["styles.css", css]]) {
-  assert.ok(!/density-seg|data-density|set_density|muse-deck\.density/.test(text), `${name}: density toggle remains`);
+  assert.ok(!/density-seg|data-density|set_density|museman\.density/.test(text), `${name}: density toggle remains`);
   assert.ok(!/densityLabel|densityComfortable|densityCompact/.test(text), `${name}: density i18n remains`);
 }
 assert.ok(!/type Density|let density|setDensity/.test(main), "main.ts: density state remains");

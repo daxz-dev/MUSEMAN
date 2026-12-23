@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "MuseDeckAndroid"
+rootProject.name = "MusemanAndroid"
 include(":app")

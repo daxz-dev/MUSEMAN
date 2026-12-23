@@ -13,16 +13,16 @@ import { readFileSync } from "node:fs";
 const read = (p) =>
   readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const main = read(
-  "android/app/src/main/java/com/musedeck/app/MainActivity.kt",
+  "android/app/src/main/java/com/museman/app/MainActivity.kt",
 );
 const room = read(
-  "android/app/src/main/java/com/musedeck/app/Roomchat.kt",
+  "android/app/src/main/java/com/museman/app/Roomchat.kt",
 );
 const notif = read(
-  "android/app/src/main/java/com/musedeck/app/EventNotifications.kt",
+  "android/app/src/main/java/com/museman/app/EventNotifications.kt",
 );
 const downloads = read(
-  "android/app/src/main/java/com/musedeck/app/DownloadFiles.kt",
+  "android/app/src/main/java/com/museman/app/DownloadFiles.kt",
 );
 
 let passed = 0;
@@ -71,7 +71,7 @@ assert.match(room, /fun buildRoomExportMarkdown\(/);
 // Desktop-compatible envelope so a phone export imports on
 // desktop and vice versa (src/roomchat.ts parseChatImport).
 assert.match(room, /"kind", "roomchat-export"|put\("kind", "roomchat-export"\)/);
-assert.match(room, /muse-deck roomchat chat-export v2/);
+assert.match(room, /museman roomchat chat-export v2/);
 ok("ROOM export/import labels clear, json+md, desktop-compatible");
 
 // ---- UI/UX sweep ----------------------------------------------

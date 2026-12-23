@@ -24,7 +24,7 @@ pub fn format_startup_error(version: &str, os: &str, stage: &str, error: &str) -
         .map(|d| d.as_secs())
         .unwrap_or(0);
     format!(
-        "Muse Deck startup problem\n\
+        "Museman startup problem\n\
          Version: {version}\n\
          OS: {os}\n\
          Time (unix): {secs}\n\
@@ -34,7 +34,7 @@ pub fn format_startup_error(version: &str, os: &str, stage: &str, error: &str) -
          This file contains no account data or secrets. Attach it when\n\
          reporting the problem. On Windows, a missing or broken\n\
          Microsoft Edge WebView2 Runtime is the most common cause of\n\
-         a blank window; reinstalling Muse Deck (the installer\n\
+         a blank window; reinstalling Museman (the installer\n\
          includes the WebView2 bootstrapper) usually fixes it.\n"
     )
 }
@@ -74,7 +74,7 @@ mod tests {
 
     #[test]
     fn write_and_detect() {
-        let dir = std::env::temp_dir().join(format!("muse-deck-diag-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("museman-diag-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         assert!(existing_startup_error(&dir).is_none());
         let path = write_startup_error(&dir, "0.1.8", "test", "boom").unwrap();

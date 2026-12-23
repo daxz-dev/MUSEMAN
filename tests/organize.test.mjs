@@ -18,10 +18,10 @@ const lib = read("src-tauri/src/lib.rs");
 const organize = read("src-tauri/src/organize.rs");
 const backup = read("src-tauri/src/backup.rs");
 const kotlin = read(
-  "android/app/src/main/java/com/musedeck/app/Organize.kt",
+  "android/app/src/main/java/com/museman/app/Organize.kt",
 );
 const androidMain = read(
-  "android/app/src/main/java/com/musedeck/app/MainActivity.kt",
+  "android/app/src/main/java/com/museman/app/MainActivity.kt",
 );
 
 let passed = 0;
@@ -112,7 +112,7 @@ assert.match(organize, /NON_CHAT_FIRST_SEGMENTS/);
 assert.match(lib, /poll_new_side_chat/);
 assert.match(lib, /NEW_CHAT_SETTLE/);
 assert.match(lib, /"new-side-chat"/);
-assert.match(main, /return panel === "room";/, "projects must not hide the chat");
+assert.match(main, /return panel === "room" \|\| panel === "airoom";/, "projects must not hide the chat (room + airoom are the only full pages)");
 assert.match(main, /\$\("sidebar"\)\.appendChild\(page\)/, "projects panel lives in sidebar");
 ok("projects sidebar + new-side-chat tracking wiring");
 

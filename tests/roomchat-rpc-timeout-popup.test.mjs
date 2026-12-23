@@ -139,7 +139,7 @@ async function setup({ chunkMode = "ok" } = {}) {
   const store = new Map();
   globalThis.localStorage = { getItem: (k) => store.get(k) ?? null,
     setItem: (k, v) => store.set(k, String(v)) };
-  store.set("muse-deck.roomchat", JSON.stringify({ url: "https://example.supabase.co",
+  store.set("museman.roomchat", JSON.stringify({ url: "https://example.supabase.co",
     anon: "sb_publishable_testkey123456",
     rooms: [{ room: "room-abc", token: "tok", name: "Dre", title: "Tes", mode: "parallel", role: "owner", closed: false, links: {} }],
     active: "room-abc\nDre", lastName: "Dre" }));

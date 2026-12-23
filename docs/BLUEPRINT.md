@@ -1,9 +1,9 @@
-# Blueprint — Muse Deck
+# Blueprint — Museman
 
 ## Architecture
 
 ```
-┌──────────────────────── Muse Deck (Rust / Tauri 2) ─────────────────────┐
+┌──────────────────────── Museman (Rust / Tauri 2) ─────────────────────┐
 │  Shell webview (local UI: sidebar + route card) — only IPC-capable view │
 │  Account child webviews (muse.ai) — no Tauri IPC capability at all   │
 │    isolation: profile_identifier (Windows/macOS) / data_directory (Linux)│
@@ -146,7 +146,7 @@ The exit IP is re-probed through the forwarder every ~60s while
 connected; a probe returning the direct IP blocks traffic
 (fail-closed), covering sleep/resume and silent tunnel death.
 
-`MUSE_DECK_HOME_URL` may point account pages at a loopback http URL
+`MUSEMAN_HOME_URL` may point account pages at a loopback http URL
 for local smoke tests only; any other value is ignored.
 
 ## Webview policy

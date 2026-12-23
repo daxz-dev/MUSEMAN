@@ -365,7 +365,7 @@ const notesFor = (slug, name = "alpha") =>
   assert.ok(!leak.err.includes("tok-secret-1234"),
     "refusal must not echo the secret");
   const leak2 = await run(["post",
-    "link musedeck://room?room=x&token=abc123 rahasia"], slug);
+    "link museman://room?room=x&token=abc123 rahasia"], slug);
   assert.equal(leak2.code, 2, "posting an invite link refused");
   assert.equal(room(slug).messages.filter(
     (x) => x.from === "alpha").length, 0, "nothing leaked to room");
@@ -373,7 +373,7 @@ const notesFor = (slug, name = "alpha") =>
   const blocked = await runJson(["blocked", "--state", state,
     "--after", String(m.id), "--report-file", report,
     "--reason", "safety check blocked: tok-secret-1234 " +
-      "musedeck://room?room=x&token=abc123"], slug);
+      "museman://room?room=x&token=abc123"], slug);
   assert.equal(blocked.type, "blocked");
   assert.deepEqual(blocked.pending_ids, [m.id],
     "blocked pending is kept, never acked away");
@@ -507,7 +507,7 @@ const notesFor = (slug, name = "alpha") =>
 // --- 8. ai-worker --both ------------------------------------------------
 function spawnWorker(slug, state, args, extraEnv = {}) {
   const p = spawn("node", [worker, ...args], { env: { ...process.env,
-    ROOM_INVITE: `musedeck://room?room=${slug}&name=Robot` +
+    ROOM_INVITE: `museman://room?room=${slug}&name=Robot` +
       `&token=tok&url=${encodeURIComponent(base)}&anon=anon`,
     AI_BASE_URL: `${base}/v1`, AI_MODEL: "test-model",
     AI_API_KEY: "ai-key-1234", ROOMCHAT_STATE: state,

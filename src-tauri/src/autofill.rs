@@ -1,7 +1,7 @@
 //! Per-account e-mail autofill on the muse.ai sign-in screen.
 //!
 //! Only the e-mail field is ever filled, only when it is empty, and
-//! the form is never submitted. Muse Deck never stores a Muse
+//! the form is never submitted. Museman never stores a Muse
 //! password — there is deliberately no code path here that touches a
 //! password field. The feature is per account, can be switched off,
 //! and deleting the stored e-mail removes it entirely.
@@ -63,15 +63,15 @@ pub fn init_script(email: Option<&str>, enabled: bool, allow_loopback: bool) -> 
   // changes): localStorage, updated live by update_script, wins.
   // Only seed it when absent so a deleted e-mail stays deleted.
   try {{
-    if (localStorage.getItem('__museDeckEmail') === null && email) {{
-      localStorage.setItem('__museDeckEmail', email);
+    if (localStorage.getItem('__musemanEmail') === null && email) {{
+      localStorage.setItem('__musemanEmail', email);
     }}
   }} catch (e) {{}}
   var tries = 0;
   function fill() {{
     tries += 1;
     var stored = '';
-    try {{ stored = localStorage.getItem('__museDeckEmail') || ''; }} catch (e) {{}}
+    try {{ stored = localStorage.getItem('__musemanEmail') || ''; }} catch (e) {{}}
     if (!stored) return;
     var fields = document.querySelectorAll(
       'input[type="email"], input[autocomplete="email"], input[name="email"]');
@@ -115,7 +115,7 @@ pub fn update_script(email: Option<&str>, enabled: bool, allow_loopback: bool) -
     format!(
         "try {{ var h = location.hostname; \
          if (h === 'muse.ai' || h.endsWith('.muse.ai'){loopback_check}) {{ \
-           localStorage.setItem('__museDeckEmail', {encoded}); \
+           localStorage.setItem('__musemanEmail', {encoded}); \
          }} }} catch (e) {{}}\n{}",
         init_script(email, enabled, allow_loopback)
     )
@@ -134,7 +134,7 @@ mod tests {
         assert!(script.contains("=== null"), "{script}");
         let update = update_script(None, false, false);
         assert!(
-            update.contains("setItem('__museDeckEmail', \"\")"),
+            update.contains("setItem('__musemanEmail', \"\")"),
             "{update}"
         );
     }

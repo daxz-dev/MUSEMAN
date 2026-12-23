@@ -1,4 +1,4 @@
--- Muse Deck Roomchat — Supabase backend schema.
+-- Museman Roomchat — Supabase backend schema.
 --
 -- Run this once in the Supabase SQL Editor of your own project
 -- (see docs/roomchat-supabase.md). Safe to re-run: tables use

@@ -607,7 +607,7 @@ fn config_json(eff: &EffectiveIsolation) -> String {
 pub fn update_script(eff: &EffectiveIsolation) -> String {
     let config = config_json(eff);
     format!(
-        "try{{localStorage.setItem('__museDeckIsolation',{});window.__museDeckIsolation={config};}}catch(e){{}}",
+        "try{{localStorage.setItem('__musemanIsolation',{});window.__musemanIsolation={config};}}catch(e){{}}",
         serde_json::to_string(&config).unwrap_or_else(|_| "\"{}\"".to_string()),
     )
 }
@@ -633,19 +633,19 @@ pub fn reassert_script(eff: &EffectiveIsolation) -> String {
     format!(
         r#"try{{
   var want = {config};
-  var have = window.__museDeckIsolation || {{}};
+  var have = window.__musemanIsolation || {{}};
   if (have.timezone !== want.timezone || have.language !== want.language ||
       have.geolocation !== want.geolocation || have.blockWebrtc !== want.blockWebrtc) {{
-    localStorage.setItem('__museDeckIsolation', JSON.stringify(want));
-    window.__museDeckIsolation = want;
-    var guard = '__museDeckIsolationReloaded';
+    localStorage.setItem('__musemanIsolation', JSON.stringify(want));
+    window.__musemanIsolation = want;
+    var guard = '__musemanIsolationReloaded';
     if (sessionStorage.getItem(guard) !== String(want.gen)) {{
       sessionStorage.setItem(guard, String(want.gen));
       location.reload();
     }}
   }} else {{
-    localStorage.setItem('__museDeckIsolation', JSON.stringify(want));
-    window.__museDeckIsolation = want;
+    localStorage.setItem('__musemanIsolation', JSON.stringify(want));
+    window.__musemanIsolation = want;
   }}
 }}catch(e){{}}"#
     )
@@ -660,7 +660,7 @@ pub fn init_script(eff: &EffectiveIsolation) -> String {
   var embedded = {config};
   var cfg = embedded;
   try {{
-    var storedRaw = localStorage.getItem('__museDeckIsolation');
+    var storedRaw = localStorage.getItem('__musemanIsolation');
     if (storedRaw) {{
       var stored = JSON.parse(storedRaw);
       // Newer generation wins. A stored config only overrides the
@@ -672,8 +672,8 @@ pub fn init_script(eff: &EffectiveIsolation) -> String {
           stored.gen > (embedded.gen || 0)) cfg = stored;
     }}
   }} catch (e) {{}}
-  window.__museDeckIsolation = cfg;
-  function conf() {{ return window.__museDeckIsolation || embedded; }}
+  window.__musemanIsolation = cfg;
+  function conf() {{ return window.__musemanIsolation || embedded; }}
 
   // --- Keyboard navigation that must work inside the account page.
   // WebView2 accelerator keys are not guaranteed for child webviews,
@@ -700,10 +700,10 @@ pub fn init_script(eff: &EffectiveIsolation) -> String {
         // special path the Rust navigation handler intercepts,
         // denies, and turns into a switch. Nothing is ever loaded.
         event.preventDefault();
-        location.assign('/__muse-deck-switch/' + event.key);
+        location.assign('/__museman-switch/' + event.key);
       }} else if (event.ctrlKey && event.key === 'Tab') {{
         event.preventDefault();
-        location.assign('/__muse-deck-switch/' + (event.shiftKey ? 'prev' : 'next'));
+        location.assign('/__museman-switch/' + (event.shiftKey ? 'prev' : 'next'));
       }}
     }}, true);
   }} catch (e) {{}}
@@ -958,7 +958,7 @@ pub fn init_script(eff: &EffectiveIsolation) -> String {
     var OrigRTC = window.RTCPeerConnection;
     function BlockedRTC() {{
       if (conf().blockWebrtc) {{
-        throw new DOMException('WebRTC is blocked by Muse Deck privacy isolation', 'NotAllowedError');
+        throw new DOMException('WebRTC is blocked by Museman privacy isolation', 'NotAllowedError');
       }}
       return new (Function.prototype.bind.apply(OrigRTC, [null].concat([].slice.call(arguments))))();
     }}
@@ -1172,7 +1172,7 @@ mod tests {
         // No system timezone name is embedded when spoofing.
         assert!(!script.contains("Asia/Jakarta"));
         let update = update_script(&eff);
-        assert!(update.contains("__museDeckIsolation"));
+        assert!(update.contains("__musemanIsolation"));
         assert!(update.contains("Asia/Singapore"));
     }
 

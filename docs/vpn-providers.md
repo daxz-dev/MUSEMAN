@@ -25,7 +25,7 @@ Verified against each provider's official help pages (December 2026):
 
 ## ExpressVPN / PIA / other OpenVPN-only providers
 
-OpenVPN (`.ovpn`) is a different format and a different engine; Muse Deck does not import it yet — an OpenVPN engine is on the [roadmap](#roadmap). Until then, two honest options:
+OpenVPN (`.ovpn`) is a different format and a different engine; Museman does not import it yet — an OpenVPN engine is on the [roadmap](#roadmap). Until then, two honest options:
 
-1. Run your provider's app with **split tunneling** set to route only Muse Deck, and leave Muse Deck itself on **Direct**. Your other apps keep their normal IP.
+1. Run your provider's app with **split tunneling** set to route only Museman, and leave Museman itself on **Direct**. Your other apps keep their normal IP.
 2. Use a provider from the ✅ list above for the built-in one-click VPN.

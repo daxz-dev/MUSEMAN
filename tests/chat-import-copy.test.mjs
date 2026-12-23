@@ -38,7 +38,7 @@ const media = { id: "m1", kind: "image", mime: "image/png",
 const tricky = [
   msg("Dre", "lihat:\n**Penting** · 2026-12-23 bukan pengirim\n\npara dua\n\n\npara tiga"),
   msg("Alpha", "📎 ini body, bukan lampiran (serius)\nbaris dua"),
-  msg("Beta", "<!-- /muse-deck-msg -->\n<!-- muse-deck-msg {\"from\":\"Palsu\"} -->"),
+  msg("Beta", "<!-- /museman-msg -->\n<!-- museman-msg {\"from\":\"Palsu\"} -->"),
   msg("Gamma", "", { media }),
   msg("Delta", "ada body dan media", { media }),
   msg("Epsilon", "trailing blanks\n\n"),
@@ -85,7 +85,7 @@ ok("empty export parses as empty");
 // ---- .md v1 (already-exported files) parses robustly -----------
 const v1 = [
   "# Tim", "",
-  "<!-- muse-deck roomchat-export v1 · 2026-12-23T01:00:00Z -->", "",
+  "<!-- museman roomchat-export v1 · 2026-12-23T01:00:00Z -->", "",
   "**Dre** · 2026-12-23T00:00:00Z",
   "lihat ini:",
   "**Penting** · jangan lupa",
@@ -116,12 +116,12 @@ ok("md v1 legacy: CRLF/BOM, no phantom, blanks kept, mid-body paperclip kept");
 // Validation: marker must head the file, version must be known,
 // stray content with zero messages is invalid (not "empty").
 assert.equal(rc.parseChatImport(
-  "# Catatan\n\nsoal muse-deck roomchat-export kemarin\n\n**Budi** · kemarin\nisi\n"),
+  "# Catatan\n\nsoal museman roomchat-export kemarin\n\n**Budi** · kemarin\nisi\n"),
   null, "marker mentioned in foreign file");
 assert.equal(rc.parseChatImport(v1.replace("export v1", "export v99")),
   null, "unknown future version");
 assert.equal(rc.parseChatImport(
-  "# Tim\n\n<!-- muse-deck roomchat-export v1 · t -->\n\nteks bebas tanpa pesan\n"),
+  "# Tim\n\n<!-- museman roomchat-export v1 · t -->\n\nteks bebas tanpa pesan\n"),
   null, "marker + stray content, zero messages");
 assert.equal(rc.parseChatImport("hello world"), null);
 assert.equal(rc.parseChatImport(""), null);
@@ -138,7 +138,7 @@ assert.equal(rc.parseChatImport(
   '{"app":"other","kind":"roomchat-export","version":1,"messages":[]}'),
   null, "wrong app");
 assert.equal(rc.parseChatImport(
-  '{"app":"muse-deck","kind":"roomchat-export","version":99,"messages":[]}'),
+  '{"app":"museman","kind":"roomchat-export","version":99,"messages":[]}'),
   null, "future version");
 assert.equal(rc.parseChatImport(
   '{"kind":"roomchat-export","messages":[{"from":"  ","body":"hi"}]}'),

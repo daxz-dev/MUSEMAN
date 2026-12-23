@@ -1,6 +1,6 @@
-name: Build Muse Deck Android APK (for the unified release)
+name: Build Museman Android APK (for the unified release)
 
-# Sejak v0.3.0 Muse Deck memakai SATU rilis gabungan untuk semua
+# Sejak v0.3.0 Museman memakai SATU rilis gabungan untuk semua
 # platform (Windows/macOS/Linux/Android): satu tag, satu halaman
 # rilis, satu SHA256SUMS.txt. Workflow ini TIDAK membuat rilis
 # sendiri lagi — ia hanya membangun APK bertanda tangan kunci
@@ -48,16 +48,16 @@ jobs:
             echo "Secret ANDROID_KEYSTORE_BASE64 kosong. APK rilis wajib ditandatangani kunci rilis."
             exit 1
           fi
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/musedeck-release.p12"
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/museman-release.p12"
       - name: Unit tests + lint + build signed release APK
         working-directory: android
         env:
-          MUSEDECK_REQUIRE_RELEASE_SIGNING: "1"
-          MUSEDECK_KEYSTORE_PATH: ${{ runner.temp }}/musedeck-release.p12
-          MUSEDECK_KEYSTORE_TYPE: PKCS12
-          MUSEDECK_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          MUSEDECK_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          MUSEDECK_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          MUSEMAN_REQUIRE_RELEASE_SIGNING: "1"
+          MUSEMAN_KEYSTORE_PATH: ${{ runner.temp }}/museman-release.p12
+          MUSEMAN_KEYSTORE_TYPE: PKCS12
+          MUSEMAN_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          MUSEMAN_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          MUSEMAN_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: ./gradlew testDebugUnitTest lintRelease assembleRelease --stacktrace
       - name: Rename + verify APK (versionName must match the tag)
         env:
@@ -66,17 +66,17 @@ jobs:
           VERSION="${TAG#v}"; VERSION="${VERSION%-android}"
           APK=$(find android/app/build/outputs/apk/release -name "*.apk" | head -1)
           mkdir -p release-assets
-          cp "$APK" "release-assets/MuseDeck-${VERSION}-android.apk"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "release-assets/MuseDeck-${VERSION}-android.apk" | head -5
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "release-assets/MuseDeck-${VERSION}-android.apk" \
+          cp "$APK" "release-assets/Museman-${VERSION}-android.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "release-assets/Museman-${VERSION}-android.apk" | head -5
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "release-assets/Museman-${VERSION}-android.apk" \
             | grep -q "versionName='${VERSION}'" || {
               echo "versionName APK tidak sama dengan tag ${TAG}"; exit 1; }
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "release-assets/MuseDeck-${VERSION}-android.apk"
-          unzip -l "release-assets/MuseDeck-${VERSION}-android.apk" | grep -E "lib/.*\.so"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "release-assets/Museman-${VERSION}-android.apk"
+          unzip -l "release-assets/Museman-${VERSION}-android.apk" | grep -E "lib/.*\.so"
           ls -la release-assets
       - name: Upload APK artifact for the unified release
         uses: actions/upload-artifact@v4
         with:
-          name: muse-deck-android
+          name: museman-android
           if-no-files-found: error
           path: release-assets/*.apk

@@ -152,7 +152,7 @@ const aiState = join(tmp, "ai-shared.json");
 const aiSlugs = ["ai-a", "ai-b", "ai-c", "ai-d"];
 for (const s of aiSlugs) postLocal(s, "dre", `@Robot halo ${s}`);
 const aiEnv = (s) => ({
-  ROOM_INVITE: `musedeck://room?room=${s}&name=Robot&token=t` +
+  ROOM_INVITE: `museman://room?room=${s}&name=Robot&token=t` +
     `&url=${encodeURIComponent(url)}&anon=anon`,
   ROOMCHAT_STATE: aiState,
   AI_BASE_URL: `${url}/v1`, AI_MODEL: "m", AI_API_KEY: "k",

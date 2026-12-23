@@ -51,7 +51,7 @@ pub struct Account {
     #[serde(default = "default_true")]
     pub email_autofill: bool,
     /// Last time this account was opened/switched to (unix secs).
-    /// Shown as "last active"; Muse Deck has no stable, supported
+    /// Shown as "last active"; Museman has no stable, supported
     /// source for per-account quota/credits, so it never invents
     /// such numbers — session status + last active is the honest
     /// signal it can offer.
@@ -461,7 +461,7 @@ pub enum VaultEntryStatus {
 }
 
 pub const MANUAL_PASSWORD_KEY: &str = "__manual_proxy_password";
-const KEYRING_SERVICE: &str = "muse-deck";
+const KEYRING_SERVICE: &str = "museman";
 const KEYRING_USER: &str = "vault-key";
 
 pub struct Store {
@@ -913,7 +913,7 @@ mod tests {
     #[test]
     fn account_data_dir_cannot_escape_profiles_folder() {
         let store = Store::load(
-            std::env::temp_dir().join(format!("muse-deck-test-{}", uuid::Uuid::new_v4())),
+            std::env::temp_dir().join(format!("museman-test-{}", uuid::Uuid::new_v4())),
         );
         let normal = store.account_data_dir("11111111-1111-4111-8111-111111111111");
         assert!(normal.ends_with("11111111-1111-4111-8111-111111111111"));
@@ -929,7 +929,7 @@ mod tests {
 
     #[test]
     fn atomic_write_replaces_and_leaves_no_tmp() {
-        let dir = std::env::temp_dir().join(format!("muse-deck-test-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("museman-test-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("state.json");
         atomic_write(&path, "one").unwrap();
@@ -952,7 +952,7 @@ mod tests {
 
     #[test]
     fn corrupt_state_is_backed_up_not_fatal() {
-        let dir = std::env::temp_dir().join(format!("muse-deck-test-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("museman-test-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("state.json"), "{broken json").unwrap();
         let mut warnings = Vec::new();
@@ -967,7 +967,7 @@ mod tests {
     fn legacy_state_with_profile_still_loads() {
         // Exact state.json shape written by v0.1.0-v0.1.2: an update
         // must never lose the imported VPN profile.
-        let dir = std::env::temp_dir().join(format!("muse-deck-test-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("museman-test-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(
             dir.join("state.json"),
@@ -994,7 +994,7 @@ mod tests {
         // Fresh install: no state.json -> onboarding pending, and it
         // stays pending across a restart mid-picker because
         // Some(false) is persisted with the first save.
-        let dir = std::env::temp_dir().join(format!("muse-deck-test-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("museman-test-{}", uuid::Uuid::new_v4()));
         let store = Store::load(dir.clone());
         assert!(store.fresh_install);
         assert_eq!(store.state.onboarded, Some(false));
@@ -1006,7 +1006,7 @@ mod tests {
 
         // Existing user updating from a pre-v0.1.7 state file: no
         // onboarded field -> None -> never forced through onboarding.
-        let dir = std::env::temp_dir().join(format!("muse-deck-test-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("museman-test-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(
             dir.join("state.json"),
@@ -1026,7 +1026,7 @@ mod tests {
 
     #[test]
     fn saved_state_survives_reload() {
-        let dir = std::env::temp_dir().join(format!("muse-deck-test-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("museman-test-{}", uuid::Uuid::new_v4()));
         let mut store = Store::load(dir.clone());
         store.state.profiles.push(VpnProfileMeta {
             id: "p1".into(),
@@ -1085,7 +1085,7 @@ mod tests {
     }
 
     fn temp_dir() -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("muse-deck-test-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("museman-test-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
         dir
     }

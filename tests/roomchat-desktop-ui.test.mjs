@@ -64,7 +64,7 @@ assert.equal(rc.parseChatImport('{"messages":[{"body":"x"}]}'), null);
 assert.equal(rc.parseChatImport(""), null);
 
 // (8) Invite file: env carries the five agent values, txt warns.
-const link = "musedeck://room?room=room-abc&name=Beta&token=sekret123" +
+const link = "museman://room?room=room-abc&name=Beta&token=sekret123" +
   "&url=https%3A%2F%2Fx.supabase.co&anon=sb_publishable_1";
 const files = rc.inviteFileContents(link, "Beta", "id");
 assert.ok(files.env.includes('SUPABASE_URL="https://x.supabase.co"'));
@@ -106,8 +106,8 @@ for (const key of ["roomMakeObserver", "roomMakeAgent", "roomExportJson",
 // --- Queue B (2026-12-23): ROOM import/export, clearly not Muse ---
 assert.equal(typeof rc.roomExportFileName, "function", "roomExportFileName exported");
 assert.equal(rc.roomExportFileName("Tim Kerja!", "json"),
-  "muse-deck-room-tim-kerja.json");
-assert.equal(rc.roomExportFileName("", "md"), "muse-deck-room-room.md");
+  "museman-room-tim-kerja.json");
+assert.equal(rc.roomExportFileName("", "md"), "museman-room-room.md");
 assert.equal(typeof rc.importedMessageBody, "function", "importedMessageBody exported");
 const impBody = rc.importedMessageBody(
   { from: "Alpha", created_at: "2026-12-23T00:01:00Z", body: "halo", mediaName: "shot.png" });

@@ -32,7 +32,7 @@ const lib = read("src-tauri/src/lib.rs");
 const extras = read("src-tauri/src/extras.rs");
 
 // ---- 1) One both-active setup, legacy modes still readable -------
-const link = "musedeck://room?room=room-abc&name=Beta&token=tok" +
+const link = "museman://room?room=room-abc&name=Beta&token=tok" +
   "&url=https%3A%2F%2Fx.supabase.co&anon=sb_publishable_1";
 const bothId = rc.setupInstruction("Beta", link, "id");
 assert.match(bothId, /mode=both/, "default setup link carries mode=both");

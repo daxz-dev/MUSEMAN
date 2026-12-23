@@ -5,7 +5,7 @@
 // owner's machine — never in the repo, the app, or chat. A key in
 // the endpoint URL (userinfo/query) is rejected for the same reason.
 //
-// Env: ROOM_INVITE (invite link from Muse Deck) or
+// Env: ROOM_INVITE (invite link from Museman) or
 // ROOM_INVITE_FILE (a .txt holding the setup sentence + link, or
 // env-format KEY=value lines), AI_BASE_URL
 // (e.g. http://127.0.0.1:20128/v1 — a full .../chat/completions
@@ -82,11 +82,11 @@ const numEnv = (name, fallback, min, max) => {
 };
 
 // Invite may arrive as a file the owner saved, not an env var:
-// extract the musedeck:// link, or read env-format lines. Errors
+// extract the museman:// link, or read env-format lines. Errors
 // never echo the invite/file: it carries the member token.
 function inviteFromFile(path) {
   const text = readFileSync(path, "utf8");
-  const link = text.match(/musedeck:\/\/room\?[^\s"'<>)\]]+/);
+  const link = text.match(/museman:\/\/room\?[^\s"'<>)\]]+/);
   if (link) return link[0];
   const env = {};
   for (const line of text.split(/\r?\n/)) {
@@ -97,7 +97,7 @@ function inviteFromFile(path) {
     url: env.SUPABASE_URL || "", anon: env.ANON_KEY || env.SUPABASE_ANON_KEY || "",
     room: env.ROOM || "", name: env.NAME || "", token: env.TOKEN || "",
   });
-  return `musedeck://room?${q}`;
+  return `museman://room?${q}`;
 }
 function fail2(msg) { console.error(msg); process.exit(2); }
 let invite;
@@ -166,8 +166,8 @@ const redact = (text) => {
   let out = String(text ?? "");
   for (const s of secrets) out = out.split(s).join("<redacted>");
   return out
-    .replace(/musedeck:\/\/room\?[^\s"'<>)]+/gi,
-      "musedeck://room?<redacted>")
+    .replace(/museman:\/\/room\?[^\s"'<>)]+/gi,
+      "museman://room?<redacted>")
     .replace(/\b(token|api[_-]?key|password|secret)=[^\s&"']+/gi,
       "$1=<redacted>")
     .slice(0, 500);
@@ -175,8 +175,8 @@ const redact = (text) => {
 const redactReply = (text) => {
   let out = String(text ?? "");
   for (const s of secrets) out = out.split(s).join("<redacted>");
-  return out.replace(/musedeck:\/\/room\?[^\s"'<>)]+/gi,
-    "musedeck://room?<redacted>");
+  return out.replace(/museman:\/\/room\?[^\s"'<>)]+/gi,
+    "museman://room?<redacted>");
 };
 
 // Bounded JSON fetch: a hung endpoint must not hang the loop
@@ -339,11 +339,11 @@ function defaultStatePath() {
     .update(`${cfg.url}\0${cfg.room}\0${cfg.name}`).digest("hex")
     .slice(0, 16);
   const dir = process.platform === "win32"
-    ? join(process.env.LOCALAPPDATA || homedir(), "MuseDeck")
+    ? join(process.env.LOCALAPPDATA || homedir(), "Museman")
     : process.platform === "darwin"
-      ? join(homedir(), "Library", "Application Support", "MuseDeck")
+      ? join(homedir(), "Library", "Application Support", "Museman")
       : join(process.env.XDG_STATE_HOME ||
-          join(homedir(), ".local", "state"), "muse-deck");
+          join(homedir(), ".local", "state"), "museman");
   return join(dir, `ai-worker-${hash}.json`);
 }
 const stateEnv = process.env.ROOMCHAT_STATE;

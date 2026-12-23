@@ -1,4 +1,4 @@
-name: Build Muse Deck Android
+name: Build Museman Android
 
 on:
   workflow_dispatch:
@@ -37,18 +37,18 @@ jobs:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
           if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
-            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/musedeck-release.p12"
-            echo "MUSEDECK_KEYSTORE_PATH=$RUNNER_TEMP/musedeck-release.p12" >> "$GITHUB_ENV"
-            echo "MUSEDECK_KEYSTORE_TYPE=PKCS12" >> "$GITHUB_ENV"
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/museman-release.p12"
+            echo "MUSEMAN_KEYSTORE_PATH=$RUNNER_TEMP/museman-release.p12" >> "$GITHUB_ENV"
+            echo "MUSEMAN_KEYSTORE_TYPE=PKCS12" >> "$GITHUB_ENV"
             echo "Release keystore secret present: APK will be release-signed (artifact only, not published)."
           else
             echo "No keystore secret (fork PR?): APK falls back to debug signing."
           fi
       - name: Build release APK
         env:
-          MUSEDECK_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          MUSEDECK_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          MUSEDECK_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          MUSEMAN_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          MUSEMAN_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          MUSEMAN_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: ./gradlew assembleRelease --stacktrace
       - name: Verify APK
         run: |
@@ -61,6 +61,6 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: muse-deck-android
+          name: museman-android
           path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error

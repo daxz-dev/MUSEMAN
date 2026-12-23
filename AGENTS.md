@@ -1,4 +1,4 @@
-# AGENTS.md — Muse Deck handoff
+# AGENTS.md — Museman handoff
 
 Read `docs/PRD.md` (scope) and `docs/BLUEPRINT.md` (architecture) first.
 Repo docs, code comments and commits are English. The app UI itself
@@ -196,7 +196,7 @@ updating must never be forced through onboarding.
   reintroduce drop-on-stale-pong (v0.1.4 "dropped after ~1 minute"
   loop). Auto-reconnect stays fail-closed with a capped budget.
 - Windows installer: `src-tauri/windows/installer-hooks.nsh` must
-  keep closing a running Muse Deck + wireproxy (install-folder
+  keep closing a running Museman + wireproxy (install-folder
   processes only) in PREINSTALL and PREUNINSTALL, with the
   plain-language Retry prompt as the only failure dialog. Removing
   it brings back the raw "Error opening file for writing …

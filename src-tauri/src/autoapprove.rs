@@ -13,7 +13,7 @@
 //! Trust decisions live here in Rust, never in the page: the init
 //! script only detects cards and reports them over the same
 //! intercepted-navigation signal channel as the radar
-//! (`/__muse-deck-approve/…`, muse.ai hosts only, account bound
+//! (`/__museman-approve/…`, muse.ai hosts only, account bound
 //! by the webview closure, zero IPC for account pages). The only
 //! config pushed into the page is the on/off flag, so the script
 //! stays silent while the feature is off; a page that forges the
@@ -34,7 +34,7 @@ use tauri::Url;
 
 /// Path prefix the init script navigates to; intercepted in
 /// `on_navigation` and never actually loaded.
-pub const SIGNAL_PREFIX: &str = "/__muse-deck-approve/";
+pub const SIGNAL_PREFIX: &str = "/__museman-approve/";
 
 /// Trust-list caps per account and kind. Generous for real use,
 /// small enough that a hand-edited state file cannot bloat the UI.
@@ -691,7 +691,7 @@ pub fn is_signal(url: &Url) -> bool {
     url.path().starts_with(SIGNAL_PREFIX)
 }
 
-/// Parse `/__muse-deck-approve/<kind>?d=<percent-encoded JSON>`.
+/// Parse `/__museman-approve/<kind>?d=<percent-encoded JSON>`.
 /// Exact kinds only; the payload is size-bounded before decoding.
 pub fn parse_signal(url: &Url) -> Option<Signal> {
     let kind = url.path().strip_prefix(SIGNAL_PREFIX)?;
@@ -907,17 +907,17 @@ pub fn init_script(enabled_seed: bool, allow_loopback: bool) -> String {
   if (!(host === 'muse.ai' || host.endsWith('.muse.ai'){loopback_check})) return;
   var seed = {enabled_seed};
   try {{
-    if (localStorage.getItem('__museDeckAutoApprove') === null) {{
-      localStorage.setItem('__museDeckAutoApprove', seed ? '1' : '0');
+    if (localStorage.getItem('__musemanAutoApprove') === null) {{
+      localStorage.setItem('__musemanAutoApprove', seed ? '1' : '0');
     }}
   }} catch (e) {{}}
-  if (window.__museDeckAutoApproveInstalled) return;
-  window.__museDeckAutoApproveInstalled = true;
-  window.__museDeckAutoApproveClicked = window.__museDeckAutoApproveClicked || {{}};
+  if (window.__musemanAutoApproveInstalled) return;
+  window.__musemanAutoApproveInstalled = true;
+  window.__musemanAutoApproveClicked = window.__musemanAutoApproveClicked || {{}};
 {PAGE_CORE}
   function enabled() {{
     try {{
-      return localStorage.getItem('__museDeckAutoApprove') === '1';
+      return localStorage.getItem('__musemanAutoApprove') === '1';
     }} catch (e) {{
       return false;
     }}
@@ -925,7 +925,7 @@ pub fn init_script(enabled_seed: bool, allow_loopback: bool) -> String {
 
   function send(kind, payload) {{
     try {{
-      location.assign('/__muse-deck-approve/' + kind + '?d=' +
+      location.assign('/__museman-approve/' + kind + '?d=' +
         encodeURIComponent(JSON.stringify(payload)));
     }} catch (e) {{}}
   }}
@@ -950,7 +950,7 @@ pub fn init_script(enabled_seed: bool, allow_loopback: bool) -> String {
     for (var i = 0; i < cards.length; i++) {{
       var card = cards[i];
       stillPresent[card.fingerprint] = true;
-      if (window.__museDeckAutoApproveClicked[card.fingerprint]) continue;
+      if (window.__musemanAutoApproveClicked[card.fingerprint]) continue;
       var last = lastSentAt[card.fingerprint] || 0;
       // Re-report a card that is still waiting every 20s, so a
       // trust change, unlock, or route restore takes effect
@@ -972,7 +972,7 @@ pub fn init_script(enabled_seed: bool, allow_loopback: bool) -> String {
     }});
   }}
 
-  window.__museDeckAutoApproveScan = scan;
+  window.__musemanAutoApproveScan = scan;
   setInterval(scan, 1500);
   setTimeout(scan, 800);
 }})();
@@ -993,8 +993,8 @@ pub fn update_script(enabled: bool, allow_loopback: bool) -> String {
     format!(
         "try {{ var h = location.hostname.toLowerCase(); \
          if (h === 'muse.ai' || h.endsWith('.muse.ai'){loopback_check}) {{ \
-           localStorage.setItem('__museDeckAutoApprove', '{value}'); \
-           if (window.__museDeckAutoApproveScan) window.__museDeckAutoApproveScan(); \
+           localStorage.setItem('__musemanAutoApprove', '{value}'); \
+           if (window.__musemanAutoApproveScan) window.__musemanAutoApproveScan(); \
          }} }} catch (e) {{}}"
     )
 }
@@ -1024,11 +1024,11 @@ pub fn click_script(fingerprint: &str, summary: &str, allow_loopback: bool) -> S
         r#"(function () {{
   var host = location.hostname.toLowerCase();
   if (!(host === 'muse.ai' || host.endsWith('.muse.ai'){loopback_check})) return;
-  window.__museDeckAutoApproveClicked = window.__museDeckAutoApproveClicked || {{}};
+  window.__musemanAutoApproveClicked = window.__musemanAutoApproveClicked || {{}};
 {PAGE_CORE}
   function send(kind, payload) {{
     try {{
-      location.assign('/__muse-deck-approve/' + kind + '?d=' +
+      location.assign('/__museman-approve/' + kind + '?d=' +
         encodeURIComponent(JSON.stringify(payload)));
     }} catch (e) {{}}
   }}
@@ -1036,7 +1036,7 @@ pub fn click_script(fingerprint: &str, summary: &str, allow_loopback: bool) -> S
   function isDestructive(text) {{ return DESTRUCTIVE.test(text.toLowerCase()); }}
   var target = {fp_json};
   var probe = {probe_json};
-  if (window.__museDeckAutoApproveClicked[target]) return;
+  if (window.__musemanAutoApproveClicked[target]) return;
   var cards;
   try {{ cards = findCards(); }} catch (e) {{ return; }}
   for (var i = 0; i < cards.length; i++) {{
@@ -1045,7 +1045,7 @@ pub fn click_script(fingerprint: &str, summary: &str, allow_loopback: bool) -> S
     if (probe && card.text.indexOf(probe) < 0) break;
     if (isCheckout(card.text)) break;
     if (isDestructive(card.text)) break;
-    window.__museDeckAutoApproveClicked[target] = true;
+    window.__musemanAutoApproveClicked[target] = true;
     card.allowBtn.click();
     send('clicked', {{ fingerprint: target }});
     return;
@@ -1430,7 +1430,7 @@ mod tests {
     fn signal_parsing_is_strict() {
         let payload = "%7B%22fingerprint%22%3A%22abc123%22%2C%22site%22%3A%22example.com%22%2C%22summary%22%3A%22Allow%20Claude%20to%20open%20example.com%3F%20Allow%20Deny%22%7D";
         let url = Url::parse(&format!(
-            "https://muse.ai/__muse-deck-approve/card?d={payload}"
+            "https://muse.ai/__museman-approve/card?d={payload}"
         ))
         .unwrap();
         assert!(is_signal(&url));
@@ -1441,16 +1441,16 @@ mod tests {
             other => panic!("expected card, got {other:?}"),
         }
         for raw in [
-            "https://muse.ai/__muse-deck-approve/card",
-            "https://muse.ai/__muse-deck-approve/card?d=not-json",
-            "https://muse.ai/__muse-deck-approve/enable?d=%7B%7D",
-            "https://muse.ai/__muse-deck-approve/clicked?d=%7B%22fingerprint%22%3A%22a%20b%22%7D",
+            "https://muse.ai/__museman-approve/card",
+            "https://muse.ai/__museman-approve/card?d=not-json",
+            "https://muse.ai/__museman-approve/enable?d=%7B%7D",
+            "https://muse.ai/__museman-approve/clicked?d=%7B%22fingerprint%22%3A%22a%20b%22%7D",
             "https://muse.ai/chat/abc",
         ] {
             assert_eq!(parse_signal(&Url::parse(raw).unwrap()), None, "{raw}");
         }
         let clicked = Url::parse(
-            "https://muse.ai/__muse-deck-approve/clicked?d=%7B%22fingerprint%22%3A%22abc123%22%7D",
+            "https://muse.ai/__museman-approve/clicked?d=%7B%22fingerprint%22%3A%22abc123%22%7D",
         )
         .unwrap();
         assert_eq!(
@@ -1461,7 +1461,7 @@ mod tests {
         // it as a space corrupts summaries like "C++" and the
         // click probe then misses the card.
         let plus = Url::parse(
-            "https://muse.ai/__muse-deck-approve/card?d=%7B%22fingerprint%22%3A%22abc123%22%2C%22site%22%3A%22example.com%22%2C%22summary%22%3A%22Allow%20C++%20on%20example.com%3F%20Allow%20Deny%22%7D",
+            "https://muse.ai/__museman-approve/card?d=%7B%22fingerprint%22%3A%22abc123%22%2C%22site%22%3A%22example.com%22%2C%22summary%22%3A%22Allow%20C++%20on%20example.com%3F%20Allow%20Deny%22%7D",
         )
         .unwrap();
         match parse_signal(&plus) {
@@ -1473,7 +1473,7 @@ mod tests {
     #[test]
     fn scripts_carry_the_guards() {
         let init = init_script(false, false);
-        assert!(init.contains("/__muse-deck-approve/"));
+        assert!(init.contains("/__museman-approve/"));
         assert!(init.contains("role=\"log\""), "transcript exclusion");
         assert!(init.contains("var seed = false"));
         assert!(!init.contains("127.0.0.1"), "no loopback in production");
@@ -1481,7 +1481,7 @@ mod tests {
         assert!(smoke.contains("127.0.0.1"));
         assert!(smoke.contains("var seed = true"));
         let update = update_script(true, false);
-        assert!(update.contains("__museDeckAutoApprove', '1'"));
+        assert!(update.contains("__musemanAutoApprove', '1'"));
         assert!(!update.contains("127.0.0.1"));
         let click = click_script("abc123", "Allow Muse to open example.com?", false);
         assert!(click.contains("isCheckout(card.text)"));
@@ -1490,7 +1490,7 @@ mod tests {
         assert!(click.contains("isDestructive(card.text)"));
         assert!(click.contains("delete"));
         assert!(click.contains("hapus permanen"));
-        assert!(click.contains("__museDeckAutoApproveClicked[target] = true"));
+        assert!(click.contains("__musemanAutoApproveClicked[target] = true"));
         // Every native checkout keyword is also in the page copy.
         for keyword in CHECKOUT_KEYWORDS {
             assert!(init.contains(keyword), "page script missing {keyword}");

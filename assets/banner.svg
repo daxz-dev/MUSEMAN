@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-label="Muse Deck — many Muse accounts, one window, one-click VPN">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-label="Museman — many Muse accounts, one window, one-click VPN">
   <rect width="1280" height="360" fill="#0b1220"/>
   <rect x="0" y="356" width="1280" height="4" fill="#0071e3"/>
   <!-- deck of account cards -->
@@ -18,7 +18,7 @@
     <circle cx="162" cy="294" r="21" fill="#ffffff"/>
     <text x="208" y="306" font-family="-apple-system, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="26" font-weight="600" fill="#f5f5f7">VPN</text>
   </g>
-  <text x="470" y="150" font-family="-apple-system, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="76" font-weight="700" letter-spacing="-1.5" fill="#f5f5f7">Muse Deck</text>
+  <text x="470" y="150" font-family="-apple-system, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="76" font-weight="700" letter-spacing="-1.5" fill="#f5f5f7">Museman</text>
   <text x="473" y="202" font-family="-apple-system, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#a7b3c4">Many Muse accounts. One window. One-click VPN.</text>
   <g font-family="-apple-system, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="19" font-weight="600">
     <rect x="473" y="238" width="150" height="40" rx="20" fill="none" stroke="#3a4a63" stroke-width="1.5"/>

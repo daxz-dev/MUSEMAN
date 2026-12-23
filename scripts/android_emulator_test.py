@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Emulator smoke test Muse Deck Android (CI).
+"""Emulator smoke test Museman Android (CI).
 
 Alur yang dibuktikan di emulator sungguhan (bukan unit test):
 install baru -> layar pilih bahasa -> tour 6 langkah di atas UI
@@ -43,7 +43,7 @@ import sys
 import time
 import xml.etree.ElementTree as ET
 
-PKG = os.environ.get("MUSEDECK_PKG", "com.musedeck.app.debug")
+PKG = os.environ.get("MUSEMAN_PKG", "com.museman.app.debug")
 APK = sys.argv[1] if len(sys.argv) > 1 else ""
 OUT = os.path.join(os.getcwd(), "emulator-artifacts")
 os.makedirs(OUT, exist_ok=True)
@@ -549,8 +549,8 @@ def assert_no_crash():
     # FATAL untuk package kita: cek blok prosesnya.
     if "FATAL EXCEPTION" in log and f"Process: {PKG}" in log:
         save_debug("crash")
-        raise AssertionError("FATAL EXCEPTION untuk Muse Deck di logcat")
-    print("[ok] tidak ada crash Muse Deck di logcat", flush=True)
+        raise AssertionError("FATAL EXCEPTION untuk Museman di logcat")
+    print("[ok] tidak ada crash Museman di logcat", flush=True)
 
 
 def dummy_conf():
@@ -571,8 +571,8 @@ def dummy_conf():
 
 
 def launch():
-    adb("shell", "am", "start", "-n", f"{PKG}/com.musedeck.app.MainActivity",
-        "--ez", "musedeck_test_no_home", "true")
+    adb("shell", "am", "start", "-n", f"{PKG}/com.museman.app.MainActivity",
+        "--ez", "museman_test_no_home", "true")
     time.sleep(4)
 
 
@@ -588,9 +588,9 @@ def launch_autofill_test():
     # Halaman uji autofill email hanya ada di build debug.
     adb("shell", "am", "force-stop", PKG)
     time.sleep(1)
-    adb("shell", "am", "start", "-n", f"{PKG}/com.musedeck.app.MainActivity",
-        "--ez", "musedeck_test_no_home", "true",
-        "--ez", "musedeck_test_autofill", "true")
+    adb("shell", "am", "start", "-n", f"{PKG}/com.museman.app.MainActivity",
+        "--ez", "museman_test_no_home", "true",
+        "--ez", "museman_test_autofill", "true")
     time.sleep(4)
 
 
@@ -598,9 +598,9 @@ def launch_artifact_test():
     # Halaman artifact-like lokal hanya ada di build debug.
     adb("shell", "am", "force-stop", PKG)
     time.sleep(1)
-    adb("shell", "am", "start", "-n", f"{PKG}/com.musedeck.app.MainActivity",
-        "--ez", "musedeck_test_no_home", "true",
-        "--ez", "musedeck_test_artifact", "true")
+    adb("shell", "am", "start", "-n", f"{PKG}/com.museman.app.MainActivity",
+        "--ez", "museman_test_no_home", "true",
+        "--ez", "museman_test_artifact", "true")
     time.sleep(4)
 
 
@@ -609,9 +609,9 @@ def launch_media_test():
     # activity singleTop tidak membaca extra baru saat masih hidup.
     adb("shell", "am", "force-stop", PKG)
     time.sleep(1)
-    adb("shell", "am", "start", "-n", f"{PKG}/com.musedeck.app.MainActivity",
-        "--ez", "musedeck_test_no_home", "true",
-        "--es", "musedeck_test_media", "audio")
+    adb("shell", "am", "start", "-n", f"{PKG}/com.museman.app.MainActivity",
+        "--ez", "museman_test_no_home", "true",
+        "--es", "museman_test_media", "audio")
     time.sleep(4)
 
 
@@ -640,7 +640,7 @@ def simulate_whats_new_upgrade():
     adb("shell", "am", "force-stop", PKG)
     time.sleep(1)
     xml = adb("shell", "run-as", PKG, "cat",
-              "shared_prefs/musedeck.xml")
+              "shared_prefs/museman.xml")
     assert "whatsNewSeenVersion" in xml, \
         "penanda whatsNewSeenVersion tidak ada di prefs (run-as gagal?)"
     new_xml, n = re.subn(
@@ -649,12 +649,12 @@ def simulate_whats_new_upgrade():
     assert n == 1 and "0.3.7" in new_xml, "gagal menurunkan penanda Yang baru"
     result = subprocess.run(
         ["adb", "shell",
-         f"run-as {PKG} sh -c 'cat > shared_prefs/musedeck.xml'"],
+         f"run-as {PKG} sh -c 'cat > shared_prefs/museman.xml'"],
         input=new_xml.encode(), capture_output=True, timeout=60)
     assert result.returncode == 0, \
         f"tulis prefs gagal: {result.stderr.decode('utf-8', 'replace')}"
     check = adb("shell", "run-as", PKG, "cat",
-                "shared_prefs/musedeck.xml")
+                "shared_prefs/museman.xml")
     assert ">0.3.7<" in check, "penanda Yang baru tidak jadi 0.3.7"
     print("[ok] simulasi update: whatsNewSeenVersion=0.3.7",
           flush=True)
@@ -665,11 +665,11 @@ def main():
         print(adb("install", "-r", APK), flush=True)
     adb("shell", "pm", "clear", PKG)
     # Config dummy ke Download + Documents (SAF picker membaca keduanya).
-    with open("/tmp/musedeck-dummy.conf", "w") as f:
+    with open("/tmp/museman-dummy.conf", "w") as f:
         f.write(dummy_conf())
-    adb("push", "/tmp/musedeck-dummy.conf", "/sdcard/Download/musedeck-dummy.conf")
+    adb("push", "/tmp/museman-dummy.conf", "/sdcard/Download/museman-dummy.conf")
     adb("shell", "mkdir", "-p", "/sdcard/Documents")
-    adb("push", "/tmp/musedeck-dummy.conf", "/sdcard/Documents/musedeck-dummy.conf")
+    adb("push", "/tmp/museman-dummy.conf", "/sdcard/Documents/museman-dummy.conf")
 
     time.sleep(20)  # biarkan SystemUI emulator CI tenang dulu
     launch()
@@ -897,7 +897,7 @@ def main():
     found = None
     for attempt in range(10):
         xml = dump_ui()
-        found = find(xml, contains="musedeck-dummy")
+        found = find(xml, contains="museman-dummy")
         if found is not None:
             break
         root_btn = (
@@ -914,15 +914,15 @@ def main():
         time.sleep(1.5)
         xml = dump_ui()
         target = find(xml, text="Downloads") or find(xml, text="Documents")
-        if target is not None and find(xml, contains="musedeck-dummy") is None:
+        if target is not None and find(xml, contains="museman-dummy") is None:
             tap_node(target)
             time.sleep(1.5)
     if found is None:
         xml = dump_ui()
-        found = find(xml, contains="musedeck-dummy")
+        found = find(xml, contains="museman-dummy")
     if found is None:
         save_debug("saf-file-tidak-ketemu")
-        raise AssertionError("musedeck-dummy.conf tidak tampil di SAF picker")
+        raise AssertionError("museman-dummy.conf tidak tampil di SAF picker")
     tap_node(found)
     wait_for("dialog Nama profil VPN", text="Nama profil VPN")
     screenshot("import-name-dialog")
@@ -931,7 +931,7 @@ def main():
     time.sleep(3)
     screenshot("after-save-profile")
     # Profil terpilih tampil di baris Kelola profil VPN (Privasi).
-    scroll_page_until(contains="terpilih: musedeck-dummy")
+    scroll_page_until(contains="terpilih: museman-dummy")
     print("[ok] profil terpilih tampil di Privasi", flush=True)
     screenshot("privacy-profile-selected")
     node, _ = wait_for("baris Kelola profil VPN",
@@ -1046,7 +1046,7 @@ def main():
     launch()
     screenshot("relaunch")
     wait_for("Akun 2 persisten (header chat)", text="Akun 2")
-    scroll_page_until(contains="terpilih: musedeck-dummy")
+    scroll_page_until(contains="terpilih: museman-dummy")
     print("[ok] profil persisten di Privasi", flush=True)
     open_chat()
     open_hub()
@@ -1335,7 +1335,7 @@ def main():
     adb("shell", "pm", "grant", PKG, "android.permission.POST_NOTIFICATIONS")
     open_settings_row("Pembaruan aplikasi")
     wait_for("dialog Pembaruan versi saat ini", contains="Versi saat ini:")
-    wait_for("dialog Pembaruan repo publik", contains="moccalatte/muse-deck")
+    wait_for("dialog Pembaruan repo publik", contains="moccalatte/museman")
     screenshot("updates-dialog")
     node, _ = wait_for("notifikasi berkala mati", contains="Notifikasi berkala")
     tap_node(node)
@@ -1522,13 +1522,13 @@ def main():
         "muse-test-table.csv": b"nama,nilai",
         "muse-test-artifact.html": b"<!doctype html>",
     }
-    # Foto -> Pictures/Muse Deck, video -> Movies/Muse Deck
+    # Foto -> Pictures/Museman, video -> Movies/Museman
     # (Galeri), file lain -> Downloads.
     def media_dir(name):
         if name.endswith((".png", ".jpg")):
-            return "/sdcard/Pictures/Muse Deck"
+            return "/sdcard/Pictures/Museman"
         if name.endswith(".mp4"):
-            return "/sdcard/Movies/Muse Deck"
+            return "/sdcard/Movies/Museman"
         return "/sdcard/Download"
     deadline = time.time() + 90
     names = set()
@@ -1536,8 +1536,8 @@ def main():
     while time.time() < deadline:
         names = set()
         for folder in ("/sdcard/Download",
-                       "/sdcard/Pictures/Muse Deck",
-                       "/sdcard/Movies/Muse Deck"):
+                       "/sdcard/Pictures/Museman",
+                       "/sdcard/Movies/Museman"):
             listing = adb("shell", f"ls '{folder}' 2>/dev/null")
             names.update(listing.splitlines())
         generic = [n for n in names
@@ -1570,7 +1570,7 @@ def main():
               f"{size} byte, magic={head[:8].hex()}", flush=True)
     screenshot("download-media-selesai")
     print("[ok] download matriks terbukti: foto/video di Galeri "
-          "(Pictures/Movies Muse Deck), file lain di Downloads, "
+          "(Pictures/Movies Museman), file lain di Downloads, "
           "tanpa download.bin, tanpa overwrite", flush=True)
 
     # Layar File: file terakhir tampil, bisa Buka/Bagikan.

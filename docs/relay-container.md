@@ -3,7 +3,7 @@
 Some hosting gives you not a full VPS but a **container with an AI
 agent** inside: you chat with the agent, it runs commands, but you
 may have no root, no kernel access, no TUN device, and possibly no
-public port. Can Muse Deck still exit through that container's IP?
+public port. Can Museman still exit through that container's IP?
 
 Short answer: **sometimes**. It depends on two things only:
 
@@ -44,7 +44,7 @@ How to read the result:
 | Public port can be opened | **Path A works** (Xray in userspace). Easiest. |
 | No public port, outbound SSH works, and you have any VPS/home machine with a public IP | **Path B works** (reverse SSH tunnel). |
 | No `/dev/net/tun`, not root | WireGuard kernel mode is out; userspace Xray (Path A) does not need TUN or root. |
-| No public port **and** no outbound SSH / no machine of your own to tunnel to | **Not possible.** Nothing can reach the container, so Muse Deck cannot use its IP. Use a VPS or VPN subscription instead. |
+| No public port **and** no outbound SSH / no machine of your own to tunnel to | **Not possible.** Nothing can reach the container, so Museman cannot use its IP. Use a VPS or VPN subscription instead. |
 
 ### Path A — Public port: Xray VLESS in userspace (no root, no TUN)
 
@@ -72,7 +72,7 @@ Install a VLESS+REALITY relay with the official Xray core:
 Keep server.json and the keys private; do not post them anywhere.
 ```
 
-Then in Muse Deck: **Internet route → Other route options**,
+Then in Museman: **Internet route → Other route options**,
 paste the `vless://…` link, **Add link**, **Use**. The status
 must show your old IP → the container's IP.
 
@@ -97,7 +97,7 @@ machine:
 1. On **your machine**, create a limited SSH user for the tunnel
    and allow gateway ports only for that user
    (`GatewayPorts clientspecified` in `sshd_config`, or bind the
-   forwarded port to localhost and use Muse Deck's SSH route to
+   forwarded port to localhost and use Museman's SSH route to
    your machine instead — simpler and safer).
 2. Ask the container agent to run, and keep running:
 
@@ -107,9 +107,9 @@ machine:
 
    combined with a SOCKS server inside the container on port 1080
    (for example Xray with a socks inbound and freedom outbound).
-   Traffic then flows: Muse Deck → your machine → reverse tunnel
+   Traffic then flows: Museman → your machine → reverse tunnel
    → container → internet, exiting with the container's IP.
-3. In Muse Deck, use **Other route options → SSH tunnel** to your
+3. In Museman, use **Other route options → SSH tunnel** to your
    machine, or a manual SOCKS5 proxy pointing at the forwarded
    port if it is reachable.
 
@@ -137,7 +137,7 @@ allowed hosts, this will not work at all.
 Sebagian hosting memberi bukan VPS penuh, melainkan **container
 berisi agent AI**: kamu chat dengan agent-nya, dia menjalankan
 perintah, tapi kamu mungkin tidak punya root, akses kernel, device
-TUN, dan mungkin tidak ada port publik. Bisakah Muse Deck tetap
+TUN, dan mungkin tidak ada port publik. Bisakah Museman tetap
 keluar lewat IP container itu?
 
 Jawaban singkat: **kadang bisa**. Tergantung dua hal saja:
@@ -178,7 +178,7 @@ Cara membaca hasilnya:
 | Port publik bisa dibuka | **Jalur A bisa** (Xray userspace). Paling mudah. |
 | Tidak ada port publik, SSH keluar bisa, dan kamu punya VPS/mesin rumah ber-IP publik | **Jalur B bisa** (reverse tunnel SSH). |
 | Tidak ada `/dev/net/tun`, bukan root | WireGuard kernel tidak bisa; Xray userspace (Jalur A) tidak butuh TUN/root. |
-| Tidak ada port publik **dan** SSH keluar tidak bisa / tidak punya mesin tujuan tunnel | **Tidak bisa.** Tidak ada yang bisa menjangkau container, jadi Muse Deck tidak bisa memakai IP-nya. Pakai VPS atau langganan VPN. |
+| Tidak ada port publik **dan** SSH keluar tidak bisa / tidak punya mesin tujuan tunnel | **Tidak bisa.** Tidak ada yang bisa menjangkau container, jadi Museman tidak bisa memakai IP-nya. Pakai VPS atau langganan VPN. |
 
 ### Jalur A — Ada port publik: Xray VLESS userspace (tanpa root, tanpa TUN)
 
@@ -207,7 +207,7 @@ Simpan server.json dan kunci-kuncinya secara privat; jangan
 posting ke mana pun.
 ```
 
-Lalu di Muse Deck: **Internet route → Other route options**,
+Lalu di Museman: **Internet route → Other route options**,
 tempel link `vless://…`, **Add link**, **Use**. Status harus
 menunjukkan IP lama → IP container.
 
@@ -231,7 +231,7 @@ menghubungi keluar dan meninggalkan pintu SOCKS di mesinmu:
 1. Di **mesinmu**, buat user SSH terbatas khusus tunnel dan izinkan
    gateway ports hanya untuk user itu (`GatewayPorts
    clientspecified` di `sshd_config`, atau ikat port forwarding ke
-   localhost lalu pakai rute SSH Muse Deck ke mesinmu — lebih
+   localhost lalu pakai rute SSH Museman ke mesinmu — lebih
    sederhana dan aman).
 2. Minta agent container menjalankan, dan menjaga tetap jalan:
 
@@ -241,9 +241,9 @@ menghubungi keluar dan meninggalkan pintu SOCKS di mesinmu:
 
    digabung server SOCKS di dalam container di port 1080 (misalnya
    Xray dengan inbound socks dan outbound freedom). Trafik lalu
-   mengalir: Muse Deck → mesinmu → reverse tunnel → container →
+   mengalir: Museman → mesinmu → reverse tunnel → container →
    internet, keluar dengan IP container.
-3. Di Muse Deck, pakai **Other route options → SSH tunnel** ke
+3. Di Museman, pakai **Other route options → SSH tunnel** ke
    mesinmu, atau proxy SOCKS5 manual ke port forwarding bila
    terjangkau.
 

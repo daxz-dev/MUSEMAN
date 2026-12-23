@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Muse Deck Roomchat — end-to-end test against a local mock PostgREST.
+// Museman Roomchat — end-to-end test against a local mock PostgREST.
 //
 // The mock is an in-memory re-implementation of the RPC contract in
 // roomchat/supabase/schema.sql (same function names, argument names,

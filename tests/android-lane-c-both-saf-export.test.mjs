@@ -18,10 +18,10 @@ import { readFileSync } from "node:fs";
 const read = (p) =>
   readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const main = read(
-  "android/app/src/main/java/com/musedeck/app/MainActivity.kt",
+  "android/app/src/main/java/com/museman/app/MainActivity.kt",
 );
 const room = read(
-  "android/app/src/main/java/com/musedeck/app/Roomchat.kt",
+  "android/app/src/main/java/com/museman/app/Roomchat.kt",
 );
 
 let passed = 0;

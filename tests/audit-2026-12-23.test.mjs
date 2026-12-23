@@ -20,10 +20,10 @@ const schema = read("roomchat/supabase/schema.sql");
 assert.match(schema, /Never leave chain\/single pointing/);
 assert.match(schema, /Re-check dedupe under the lock/);
 // Android fail-closed native RPC + media id never a path.
-const main = read("android/app/src/main/java/com/musedeck/app/MainActivity.kt");
+const main = read("android/app/src/main/java/com/museman/app/MainActivity.kt");
 assert.match(main, /Fail-closed covers native RPC/);
 assert.match(main, /Server id never becomes a path/);
-const room = read("android/app/src/main/java/com/musedeck/app/Roomchat.kt");
+const room = read("android/app/src/main/java/com/museman/app/Roomchat.kt");
 assert.match(room, /authority\.contains\('@'\)/);
 assert.match(room, /isValidMemberName\(raw\.trim\(\)\)/);
 

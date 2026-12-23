@@ -1,7 +1,7 @@
 # Your own relay on a VPS / Relay sendiri di VPS
 
 No VPN subscription? Rent a small Linux VPS in the country you
-want, run one command, and Muse Deck gets a WireGuard config (or a
+want, run one command, and Museman gets a WireGuard config (or a
 VLESS link) that exits from that server. You own the server, the
 keys, and the exit IP.
 
@@ -23,7 +23,7 @@ keys, and the exit IP.
 Log in over SSH, then:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/moccalatte/muse-deck/main/scripts/relay/install-relay.sh -o install-relay.sh
+curl -fsSL https://raw.githubusercontent.com/moccalatte/museman/main/scripts/relay/install-relay.sh -o install-relay.sh
 sudo sh install-relay.sh            # WireGuard (recommended)
 ```
 
@@ -38,18 +38,18 @@ sh install-relay.sh --dry-run --both  # preview only, changes nothing
 The script installs WireGuard (or the pinned, checksum-verified
 Xray core), generates fresh random keys, opens only the relay
 port, starts the service, and prints your client config. It is
-also saved on the server in `/etc/muse-deck-relay/` (mode 600).
+also saved on the server in `/etc/museman-relay/` (mode 600).
 
 **Treat the printed config/link like a password.** Anyone who has
 it can send traffic through your server.
 
-### 3. Import into Muse Deck
+### 3. Import into Museman
 
 - **WireGuard:** copy the printed config into a file named
-  `my-relay.conf` on your computer, then in Muse Deck click
+  `my-relay.conf` on your computer, then in Museman click
   **Import .conf** and pick it. Flip the VPN switch on.
 - **VLESS:** copy the `vless://…` link, open **Internet route →
-  Other route options** in Muse Deck, paste it, click **Add
+  Other route options** in Museman, paste it, click **Add
   link**, then **Use**.
 
 Check the status line: it must show your old IP → the VPS IP.
@@ -62,7 +62,7 @@ Check the status line: it must show your old IP → the VPS IP.
 2. **Wrong endpoint:** if the printed IP is not the public one,
    re-run with `sudo sh install-relay.sh --force --endpoint YOUR.PUBLIC.IP`.
 3. **Service status:** `systemctl status wg-quick@mdrelay` or
-   `systemctl status muse-deck-relay-xray`.
+   `systemctl status museman-relay-xray`.
 4. **Port blocked by your network:** WireGuard needs UDP; if your
    network blocks UDP, use the VLESS variant on TCP 443.
 
@@ -81,10 +81,10 @@ remove it with your package manager if you want.
 - Packages: `wireguard-tools`, `iptables`, `iproute2` (WireGuard
   mode); `curl`, `unzip` only if missing (VLESS mode).
 - Files: `/etc/wireguard/mdrelay.conf`,
-  `/etc/sysctl.d/99-muse-deck-relay.conf` (IPv4 forwarding on),
-  `/etc/muse-deck-relay/` (client config/link, Xray server config),
-  `/etc/systemd/system/muse-deck-relay-xray.service`,
-  `/usr/local/bin/muse-deck-xray` (VLESS mode).
+  `/etc/sysctl.d/99-museman-relay.conf` (IPv4 forwarding on),
+  `/etc/museman-relay/` (client config/link, Xray server config),
+  `/etc/systemd/system/museman-relay-xray.service`,
+  `/usr/local/bin/museman-xray` (VLESS mode).
 - Firewall: one port opened (UDP 51820 and/or TCP 443) via
   ufw/firewalld/iptables, whichever is active; NAT masquerade for
   the relay subnet `10.77.0.0/24` while WireGuard is up.
@@ -108,7 +108,7 @@ remove it with your package manager if you want.
 Login lewat SSH, lalu:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/moccalatte/muse-deck/main/scripts/relay/install-relay.sh -o install-relay.sh
+curl -fsSL https://raw.githubusercontent.com/moccalatte/museman/main/scripts/relay/install-relay.sh -o install-relay.sh
 sudo sh install-relay.sh            # WireGuard (disarankan)
 ```
 
@@ -123,18 +123,18 @@ sh install-relay.sh --dry-run --both  # lihat dulu, tidak mengubah apa-apa
 Script memasang WireGuard (atau Xray resmi yang checksum-nya
 diverifikasi), membuat kunci acak baru, membuka hanya port relay,
 menyalakan layanan, lalu mencetak config client kamu. Config juga
-tersimpan di server di `/etc/muse-deck-relay/` (mode 600).
+tersimpan di server di `/etc/museman-relay/` (mode 600).
 
 **Anggap config/link yang tercetak seperti password.** Siapa pun
 yang punya bisa mengirim trafik lewat server kamu.
 
-### 3. Impor ke Muse Deck
+### 3. Impor ke Museman
 
 - **WireGuard:** salin config yang tercetak ke file bernama
-  `relay-saya.conf` di komputermu, lalu di Muse Deck klik
+  `relay-saya.conf` di komputermu, lalu di Museman klik
   **Import .conf** dan pilih file itu. Nyalakan switch VPN.
 - **VLESS:** salin link `vless://…`, buka **Internet route →
-  Other route options** di Muse Deck, tempel, klik **Add link**,
+  Other route options** di Museman, tempel, klik **Add link**,
   lalu **Use**.
 
 Cek baris status: harus terlihat IP lama → IP VPS.
@@ -147,7 +147,7 @@ Cek baris status: harus terlihat IP lama → IP VPS.
 2. **Endpoint salah:** kalau IP tercetak bukan IP publik, jalankan
    ulang: `sudo sh install-relay.sh --force --endpoint IP.PUBLIK.KAMU`.
 3. **Status layanan:** `systemctl status wg-quick@mdrelay` atau
-   `systemctl status muse-deck-relay-xray`.
+   `systemctl status museman-relay-xray`.
 4. **Port diblokir jaringanmu:** WireGuard butuh UDP; kalau UDP
    diblokir, pakai varian VLESS di TCP 443.
 
@@ -166,10 +166,10 @@ tetap terpasang; hapus lewat package manager kalau mau.
 - Paket: `wireguard-tools`, `iptables`, `iproute2` (mode
   WireGuard); `curl`, `unzip` hanya bila belum ada (mode VLESS).
 - File: `/etc/wireguard/mdrelay.conf`,
-  `/etc/sysctl.d/99-muse-deck-relay.conf` (forwarding IPv4 nyala),
-  `/etc/muse-deck-relay/` (config/link client, config server
-  Xray), `/etc/systemd/system/muse-deck-relay-xray.service`,
-  `/usr/local/bin/muse-deck-xray` (mode VLESS).
+  `/etc/sysctl.d/99-museman-relay.conf` (forwarding IPv4 nyala),
+  `/etc/museman-relay/` (config/link client, config server
+  Xray), `/etc/systemd/system/museman-relay-xray.service`,
+  `/usr/local/bin/museman-xray` (mode VLESS).
 - Firewall: satu port dibuka (UDP 51820 dan/atau TCP 443) lewat
   ufw/firewalld/iptables yang aktif; NAT masquerade untuk subnet
   relay `10.77.0.0/24` selama WireGuard menyala.

@@ -9,8 +9,8 @@
 
 use serde::Serialize;
 
-pub const RELEASES_URL: &str = "https://github.com/moccalatte/muse-deck/releases";
-const LATEST_API: &str = "https://api.github.com/repos/moccalatte/muse-deck/releases/latest";
+pub const RELEASES_URL: &str = "https://github.com/moccalatte/museman/releases";
+const LATEST_API: &str = "https://api.github.com/repos/moccalatte/museman/releases/latest";
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -65,8 +65,8 @@ pub fn trusted_github_url(raw: &str) -> bool {
         && url.host_str() == Some("github.com")
         && url.username().is_empty()
         && url.password().is_none()
-        && (url.path() == "/moccalatte/muse-deck"
-            || url.path().starts_with("/moccalatte/muse-deck/"))
+        && (url.path() == "/moccalatte/museman"
+            || url.path().starts_with("/moccalatte/museman/"))
 }
 
 /// Extract (tag, html_url) from a GitHub releases/latest JSON body.
@@ -93,7 +93,7 @@ pub fn check_for_update(current_version: &str) -> Result<Option<UpdateInfo>, Str
     let agent = ureq::AgentBuilder::new()
         .timeout_connect(std::time::Duration::from_secs(5))
         .timeout_read(std::time::Duration::from_secs(8))
-        .user_agent("MuseDeck/0.1 (+https://github.com/moccalatte/muse-deck)")
+        .user_agent("Museman/0.1 (+https://github.com/moccalatte/museman)")
         .build();
     // Capped read like fetch_text: the release JSON is small and a
     // broken/hostile endpoint must not stream unbounded data.
@@ -183,7 +183,7 @@ fn fetch_text(url: &str) -> Result<String, String> {
     let agent = ureq::AgentBuilder::new()
         .timeout_connect(std::time::Duration::from_secs(10))
         .timeout_read(std::time::Duration::from_secs(30))
-        .user_agent("MuseDeck update (+https://github.com/moccalatte/muse-deck)")
+        .user_agent("Museman update (+https://github.com/moccalatte/museman)")
         .build();
     let response = agent
         .get(url)
@@ -206,7 +206,7 @@ fn fetch_bytes(url: &str) -> Result<Vec<u8>, String> {
     let agent = ureq::AgentBuilder::new()
         .timeout_connect(std::time::Duration::from_secs(10))
         .timeout_read(std::time::Duration::from_secs(300))
-        .user_agent("MuseDeck update (+https://github.com/moccalatte/muse-deck)")
+        .user_agent("Museman update (+https://github.com/moccalatte/museman)")
         .build();
     let response = agent
         .get(url)
@@ -310,7 +310,7 @@ pub fn download_verified_update(current_version: &str) -> Result<std::path::Path
     // temp_dir/<asset name> path could be pre-planted as a symlink
     // on shared-temp systems, redirecting the write (and the later
     // installer launch) to an attacker-chosen target.
-    let staging = std::env::temp_dir().join(format!("muse-deck-update-{}", uuid::Uuid::new_v4()));
+    let staging = std::env::temp_dir().join(format!("museman-update-{}", uuid::Uuid::new_v4()));
     std::fs::create_dir(&staging).map_err(|e| format!("Could not save the update: {e}"))?;
     #[cfg(unix)]
     {
@@ -345,7 +345,7 @@ fn sh_quote(path: &std::path::Path) -> String {
 #[cfg(target_os = "linux")]
 fn relaunch_delayed(target: &std::path::Path) -> Result<(), String> {
     std::process::Command::new("sh")
-        .args(["-c", "sleep 2; exec \"$1\"", "muse-deck-relaunch"])
+        .args(["-c", "sleep 2; exec \"$1\"", "museman-relaunch"])
         .arg(target)
         .spawn()
         .map(|_| ())
@@ -354,7 +354,7 @@ fn relaunch_delayed(target: &std::path::Path) -> Result<(), String> {
 
 /// Launch the platform installer for a verified package and return;
 /// the caller exits the app so the installer can replace it, and the
-/// helper relaunches Muse Deck afterwards where the platform allows.
+/// helper relaunches Museman afterwards where the platform allows.
 pub fn launch_installer(package: &std::path::Path) -> Result<(), String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     #[cfg(target_os = "windows")]
@@ -461,16 +461,16 @@ mod tests {
             parse_release_json(body),
             Some(("v0.2.0".to_string(), RELEASES_URL.to_string()))
         );
-        let body = r#"{"tag_name":"v0.2.0","html_url":"https://github.com/moccalatte/muse-deck/releases/tag/v0.2.0"}"#;
+        let body = r#"{"tag_name":"v0.2.0","html_url":"https://github.com/moccalatte/museman/releases/tag/v0.2.0"}"#;
         assert_eq!(
             parse_release_json(body).unwrap().1,
-            "https://github.com/moccalatte/muse-deck/releases/tag/v0.2.0"
+            "https://github.com/moccalatte/museman/releases/tag/v0.2.0"
         );
         assert!(trusted_github_url(
-            "https://github.com/moccalatte/muse-deck/releases/download/v0.2.0/x.exe"
+            "https://github.com/moccalatte/museman/releases/download/v0.2.0/x.exe"
         ));
         assert!(!trusted_github_url(
-            "http://github.com/moccalatte/muse-deck/x"
+            "http://github.com/moccalatte/museman/x"
         ));
         assert!(!trusted_github_url("https://github.com/other/repo/x"));
         assert!(!trusted_github_url("https://127.0.0.1/x"));
@@ -489,8 +489,8 @@ mod tests {
     #[test]
     fn asset_name_cannot_escape_temp_dir() {
         assert_eq!(
-            safe_asset_name("Muse.Deck_0.3.8_x64-setup.exe").as_deref(),
-            Some("Muse.Deck_0.3.8_x64-setup.exe")
+            safe_asset_name("Museman_0.3.8_x64-setup.exe").as_deref(),
+            Some("Museman_0.3.8_x64-setup.exe")
         );
         assert!(safe_asset_name("../../x64-setup.exe").is_none());
         assert!(safe_asset_name("sub/dir/x64-setup.exe").is_none());
@@ -499,13 +499,13 @@ mod tests {
 
     #[test]
     fn installer_script_paths_are_quoted() {
-        let path = std::path::Path::new("C:\\Users\\O'Brien\\Muse Deck setup.exe");
+        let path = std::path::Path::new("C:\\Users\\O'Brien\\Museman setup.exe");
         assert_eq!(
             powershell_quote(path),
-            "'C:\\Users\\O''Brien\\Muse Deck setup.exe'"
+            "'C:\\Users\\O''Brien\\Museman setup.exe'"
         );
-        let mac = std::path::Path::new("/tmp/O'Brien/Muse Deck.dmg");
-        assert_eq!(sh_quote(mac), "'/tmp/O'\\''Brien/Muse Deck.dmg'");
+        let mac = std::path::Path::new("/tmp/O'Brien/Museman.dmg");
+        assert_eq!(sh_quote(mac), "'/tmp/O'\\''Brien/Museman.dmg'");
     }
 
     #[test]
@@ -519,27 +519,27 @@ mod tests {
     fn asset_pick_and_checksum() {
         let assets = vec![
             ReleaseAsset {
-                name: "Muse.Deck_0.3.6_x64-setup.exe".into(),
+                name: "Museman_0.3.6_x64-setup.exe".into(),
                 url: "u1".into(),
             },
             ReleaseAsset {
-                name: "Muse.Deck_0.3.6_aarch64.dmg".into(),
+                name: "Museman_0.3.6_aarch64.dmg".into(),
                 url: "u2".into(),
             },
             ReleaseAsset {
-                name: "Muse.Deck_0.3.6_x64.dmg".into(),
+                name: "Museman_0.3.6_x64.dmg".into(),
                 url: "u3".into(),
             },
             ReleaseAsset {
-                name: "Muse.Deck_0.3.6_amd64.AppImage".into(),
+                name: "Museman_0.3.6_amd64.AppImage".into(),
                 url: "u4".into(),
             },
             ReleaseAsset {
-                name: "Muse.Deck_0.3.6_amd64.deb".into(),
+                name: "Museman_0.3.6_amd64.deb".into(),
                 url: "u5".into(),
             },
             ReleaseAsset {
-                name: "MuseDeck-0.3.6-android.apk".into(),
+                name: "Museman-0.3.6-android.apk".into(),
                 url: "u6".into(),
             },
         ];
@@ -553,9 +553,9 @@ mod tests {
             hash,
             "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
         );
-        let sums = format!("{hash}  Muse.Deck_0.3.6_amd64.AppImage\n");
+        let sums = format!("{hash}  Museman_0.3.6_amd64.AppImage\n");
         assert_eq!(
-            expected_checksum(&sums, "Muse.Deck_0.3.6_amd64.AppImage"),
+            expected_checksum(&sums, "Museman_0.3.6_amd64.AppImage"),
             Some(hash)
         );
         assert!(expected_checksum(&sums, "other").is_none());

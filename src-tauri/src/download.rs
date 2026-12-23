@@ -626,7 +626,7 @@ pub fn write_parked_save(id: &str, data_b64: &str) -> Result<PathBuf, String> {
     let dir = path
         .parent()
         .ok_or_else(|| "That save location cannot be used.".to_string())?;
-    let tmp = dir.join(format!(".muse-deck-save-{}.tmp", uuid::Uuid::new_v4()));
+    let tmp = dir.join(format!(".museman-save-{}.tmp", uuid::Uuid::new_v4()));
     std::fs::write(&tmp, &bytes).map_err(|e| format!("Could not save the file there: {e}"))?;
     if let Err(e) = std::fs::rename(&tmp, &path) {
         // Windows rename refuses to replace an existing file,
@@ -666,7 +666,7 @@ mod tests {
     #[test]
     fn simultaneous_same_name_downloads_get_different_paths() {
         let dir =
-            std::env::temp_dir().join(format!("muse-deck-dl-reserve-{}", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("museman-dl-reserve-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
         let first = destination(&dir, &url("https://cdn.example.com/a"), Some("cat.png"));
         let second = destination(&dir, &url("https://cdn.example.com/b"), Some("cat.png"));
@@ -799,7 +799,7 @@ mod tests {
 
     #[test]
     fn finalize_renames_on_disk_without_overwriting() {
-        let dir = std::env::temp_dir().join(format!("muse-deck-dl-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("museman-dl-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let png: &[u8] = &[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3];
@@ -834,7 +834,7 @@ mod tests {
         // archive, audio, text, data, HTML artifact. A generic
         // engine name must end with the right extension; a
         // meaningful name keeps its stem.
-        let dir = std::env::temp_dir().join(format!("muse-deck-dl-matrix-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("museman-dl-matrix-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let cases: &[(&str, &[u8], &str)] = &[
@@ -914,7 +914,7 @@ mod tests {
     #[test]
     fn parked_save_writes_once_to_picked_path() {
         use base64::Engine as _;
-        let dir = std::env::temp_dir().join(format!("muse-deck-save-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("museman-save-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
         let target = dir.join("lampiran final.txt");
         let id = park_save_path(target.clone());

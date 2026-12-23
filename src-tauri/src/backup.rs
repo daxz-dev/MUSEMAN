@@ -12,7 +12,7 @@ use base64::Engine;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-pub const BACKUP_MAGIC: &str = "muse-deck-backup";
+pub const BACKUP_MAGIC: &str = "museman-backup";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -321,10 +321,10 @@ pub fn validate_payload(payload: &mut BackupPayload) -> Result<(), String> {
 pub fn decrypt_backup(text: &str, password: &str) -> Result<BackupPayload, String> {
     use aes_gcm::aead::{Aead, KeyInit};
     let file: BackupFile = serde_json::from_str(text)
-        .map_err(|_| "That file is not a Muse Deck backup.".to_string())?;
+        .map_err(|_| "That file is not a Museman backup.".to_string())?;
     if file.magic != BACKUP_MAGIC || file.version != 1 || file.kdf != "argon2id" {
         return Err(
-            "That file is not a Muse Deck backup (or is from a newer version).".to_string(),
+            "That file is not a Museman backup (or is from a newer version).".to_string(),
         );
     }
     let b64 = base64::engine::general_purpose::STANDARD;

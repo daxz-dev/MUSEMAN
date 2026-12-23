@@ -1,8 +1,8 @@
 #!/bin/sh
-# Muse Deck relay installer for a Linux VPS you own.
+# Museman relay installer for a Linux VPS you own.
 #
 # One command installs a small relay server and prints a client
-# config you can import into Muse Deck:
+# config you can import into Museman:
 #
 #   sudo sh install-relay.sh                 # WireGuard (default)
 #   sudo sh install-relay.sh --vless         # Xray VLESS + REALITY
@@ -16,7 +16,7 @@
 #   --wg-port PORT    WireGuard UDP port (default 51820)
 #   --vless-port PORT VLESS TCP port (default 443)
 #   --dest HOST:443   REALITY camouflage target (default www.microsoft.com:443)
-#   --force           reinstall over an existing Muse Deck relay
+#   --force           reinstall over an existing Museman relay
 #
 # Security defaults: fresh random keys, config files mode 600,
 # only the relay ports are opened, no password or account is
@@ -28,7 +28,7 @@
 set -eu
 
 XRAY_VERSION="v26.11.9"
-STATE_DIR="/etc/muse-deck-relay"
+STATE_DIR="/etc/museman-relay"
 WG_IFACE="mdrelay"
 WG_SUBNET="10.77.0.0/24"
 WG_SERVER_IP="10.77.0.1/24"
@@ -185,9 +185,9 @@ do_uninstall() {
   if [ "$DRY_RUN" = 0 ] && [ "$(id -u)" != 0 ]; then
     die "run with sudo: sudo sh install-relay.sh --uninstall"
   fi
-  say "Removing the Muse Deck relay..."
+  say "Removing the Museman relay..."
   if command -v systemctl >/dev/null 2>&1; then
-    run systemctl disable --now muse-deck-relay-xray.service 2>/dev/null || true
+    run systemctl disable --now museman-relay-xray.service 2>/dev/null || true
     run systemctl disable --now "wg-quick@$WG_IFACE.service" 2>/dev/null || true
   fi
   if command -v wg-quick >/dev/null 2>&1; then
@@ -202,12 +202,12 @@ do_uninstall() {
       iptables -D FORWARD -o "$WG_IFACE" -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT 2>/dev/null || true
     fi
   fi
-  close_firewall_port udp "$WG_PORT" "muse-deck-relay-wireguard"
-  close_firewall_port tcp "$VLESS_PORT" "muse-deck-relay-vless"
+  close_firewall_port udp "$WG_PORT" "museman-relay-wireguard"
+  close_firewall_port tcp "$VLESS_PORT" "museman-relay-vless"
   run rm -f "/etc/wireguard/$WG_IFACE.conf" \
-    /etc/systemd/system/muse-deck-relay-xray.service \
-    /etc/sysctl.d/99-muse-deck-relay.conf \
-    /usr/local/bin/muse-deck-xray
+    /etc/systemd/system/museman-relay-xray.service \
+    /etc/sysctl.d/99-museman-relay.conf \
+    /usr/local/bin/museman-xray
   run rm -rf "$STATE_DIR"
   if command -v systemctl >/dev/null 2>&1; then
     run systemctl daemon-reload 2>/dev/null || true
@@ -226,7 +226,7 @@ if [ "$DRY_RUN" = 0 ] && [ "$(id -u)" != 0 ]; then
   die "run with sudo: sudo sh install-relay.sh"
 fi
 if [ "$DRY_RUN" = 0 ] && [ -e "$STATE_DIR" ] && [ "$FORCE" = 0 ]; then
-  say "A Muse Deck relay already exists in $STATE_DIR."
+  say "A Museman relay already exists in $STATE_DIR."
   say "Your existing client config:"
   cat "$STATE_DIR/client-wireguard.conf" 2>/dev/null || true
   cat "$STATE_DIR/client-vless-link.txt" 2>/dev/null || true
@@ -236,7 +236,7 @@ if [ "$DRY_RUN" = 0 ] && [ -e "$STATE_DIR" ] && [ "$FORCE" = 0 ]; then
 fi
 
 ENDPOINT="$(detect_endpoint)"
-say "Muse Deck relay: mode=$MODE endpoint=$ENDPOINT"
+say "Museman relay: mode=$MODE endpoint=$ENDPOINT"
 [ "$DRY_RUN" = 1 ] && say "(dry run: nothing will be changed; keys below are placeholders)"
 
 install_wireguard() {
@@ -274,11 +274,11 @@ PublicKey = $client_pub
 PresharedKey = $psk
 AllowedIPs = $WG_CLIENT_IP
 EOF
-  write_file /etc/sysctl.d/99-muse-deck-relay.conf 644 <<'EOF'
+  write_file /etc/sysctl.d/99-museman-relay.conf 644 <<'EOF'
 net.ipv4.ip_forward = 1
 EOF
-  run sysctl -p /etc/sysctl.d/99-muse-deck-relay.conf >/dev/null
-  open_firewall_port udp "$WG_PORT" "muse-deck-relay-wireguard"
+  run sysctl -p /etc/sysctl.d/99-museman-relay.conf >/dev/null
+  open_firewall_port udp "$WG_PORT" "museman-relay-wireguard"
   if command -v systemctl >/dev/null 2>&1 || [ "$DRY_RUN" = 1 ]; then
     run systemctl enable --now "wg-quick@$WG_IFACE.service"
   else
@@ -297,7 +297,7 @@ AllowedIPs = 0.0.0.0/0
 PersistentKeepalive = 25"
   printf '%s\n' "$client_conf" | write_file "$STATE_DIR/client-wireguard.conf" 600
   say ""
-  say "=== WireGuard client config (import this file in Muse Deck) ==="
+  say "=== WireGuard client config (import this file in Museman) ==="
   say "Saved to $STATE_DIR/client-wireguard.conf"
   printf '%s\n' "$client_conf"
   say "=== end ==="
@@ -313,14 +313,14 @@ xray_asset() {
 }
 
 install_xray_binary() {
-  if [ -x /usr/local/bin/muse-deck-xray ]; then
+  if [ -x /usr/local/bin/museman-xray ]; then
     return
   fi
   set -- $(xray_asset)
   asset="$1"
   url="https://github.com/XTLS/Xray-core/releases/download/$XRAY_VERSION/$asset"
   if [ "$DRY_RUN" = 1 ]; then
-    printf '[dry-run] download %s, verify its official .dgst SHA-256, install /usr/local/bin/muse-deck-xray\n' "$url"
+    printf '[dry-run] download %s, verify its official .dgst SHA-256, install /usr/local/bin/museman-xray\n' "$url"
     return
   fi
   command -v curl >/dev/null 2>&1 || install_packages curl ca-certificates
@@ -334,7 +334,7 @@ install_xray_binary() {
   actual="$(sha256sum "$tmp/xray.zip" | awk '{print $1}')"
   [ "$actual" = "$expected" ] || die "Xray download checksum mismatch; refusing to install"
   unzip -o -q "$tmp/xray.zip" xray -d "$tmp"
-  install -m 0755 "$tmp/xray" /usr/local/bin/muse-deck-xray
+  install -m 0755 "$tmp/xray" /usr/local/bin/museman-xray
   rm -rf "$tmp"
   trap - EXIT INT TERM
   say "Xray $XRAY_VERSION installed (checksum verified)."
@@ -348,7 +348,7 @@ install_vless() {
     reality_priv="DRYRUNrealityPrivateKeyPlaceholder000000000"
     reality_pub="DRYRUNrealityPublicKeyPlaceholder0000000000"
   else
-    keys="$(/usr/local/bin/muse-deck-xray x25519)"
+    keys="$(/usr/local/bin/museman-xray x25519)"
     reality_priv="$(printf '%s\n' "$keys" | awk -F': ' '/^PrivateKey/{print $2}')"
     reality_pub="$(printf '%s\n' "$keys" | awk -F': ' '/PublicKey/{print $2}')"
     [ -n "$reality_priv" ] && [ -n "$reality_pub" ] || die "xray x25519 output not understood"
@@ -385,14 +385,14 @@ install_vless() {
   "outbounds": [{ "protocol": "freedom" }]
 }
 EOF
-  write_file /etc/systemd/system/muse-deck-relay-xray.service 644 <<EOF
+  write_file /etc/systemd/system/museman-relay-xray.service 644 <<EOF
 [Unit]
-Description=Muse Deck relay (Xray VLESS)
+Description=Museman relay (Xray VLESS)
 After=network-online.target
 Wants=network-online.target
 
 [Service]
-ExecStart=/usr/local/bin/muse-deck-xray run -c $STATE_DIR/xray-server.json
+ExecStart=/usr/local/bin/museman-xray run -c $STATE_DIR/xray-server.json
 Restart=on-failure
 RestartSec=3
 DynamicUser=yes
@@ -404,17 +404,17 @@ AmbientCapabilities=CAP_NET_BIND_SERVICE
 [Install]
 WantedBy=multi-user.target
 EOF
-  open_firewall_port tcp "$VLESS_PORT" "muse-deck-relay-vless"
+  open_firewall_port tcp "$VLESS_PORT" "museman-relay-vless"
   if command -v systemctl >/dev/null 2>&1 || [ "$DRY_RUN" = 1 ]; then
     run systemctl daemon-reload
-    run systemctl enable --now muse-deck-relay-xray.service
+    run systemctl enable --now museman-relay-xray.service
   else
-    die "systemd not found; start manually: /usr/local/bin/muse-deck-xray run -c $STATE_DIR/xray-server.json"
+    die "systemd not found; start manually: /usr/local/bin/museman-xray run -c $STATE_DIR/xray-server.json"
   fi
-  link="vless://$uuid@$ENDPOINT:$VLESS_PORT?encryption=none&security=reality&type=tcp&flow=xtls-rprx-vision&pbk=$reality_pub&sid=$short_id&sni=$sni&fp=chrome#muse-deck-relay"
+  link="vless://$uuid@$ENDPOINT:$VLESS_PORT?encryption=none&security=reality&type=tcp&flow=xtls-rprx-vision&pbk=$reality_pub&sid=$short_id&sni=$sni&fp=chrome#museman-relay"
   printf '%s\n' "$link" | write_file "$STATE_DIR/client-vless-link.txt" 600
   say ""
-  say "=== VLESS link (paste into Muse Deck > Other route options) ==="
+  say "=== VLESS link (paste into Museman > Other route options) ==="
   say "Saved to $STATE_DIR/client-vless-link.txt"
   say "$link"
   say "=== end ==="
@@ -429,7 +429,7 @@ esac
 
 say ""
 say "Next steps:"
-say "1. In Muse Deck, import the config/link above."
+say "1. In Museman, import the config/link above."
 say "2. Turn the route on and check the public IP changed to $ENDPOINT."
 say "3. If it cannot connect, open the relay port in your cloud"
 say "   provider's firewall panel too (WireGuard UDP $WG_PORT / VLESS TCP $VLESS_PORT)."

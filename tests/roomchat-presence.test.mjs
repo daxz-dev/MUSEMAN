@@ -136,8 +136,8 @@ assert.match(presence, /p\.last_seen_at/);
 ok("schema: room_info + presence both return note/last_seen_at");
 
 // Android twin: same three states/marks/buckets + bilingual labels.
-const kt = read("android/app/src/main/java/com/musedeck/app/Roomchat.kt");
-const main = read("android/app/src/main/java/com/musedeck/app/MainActivity.kt");
+const kt = read("android/app/src/main/java/com/museman/app/Roomchat.kt");
+const main = read("android/app/src/main/java/com/museman/app/MainActivity.kt");
 assert.match(kt, /enum class MemberPresence \{ READY, POLLING, LISTENING, ONLINE, OFFLINE \}/);
 assert.match(kt, /note\?\.trim\(\) == "listening" -> MemberPresence\.LISTENING/);
 assert.match(kt, /MemberPresence\.ONLINE -> "◐"/);

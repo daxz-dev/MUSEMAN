@@ -94,12 +94,12 @@ fn windows_browser_args(language: Option<&str>) -> String {
     }
 }
 
-/// Home URL for account pages. `MUSE_DECK_HOME_URL` may override it
+/// Home URL for account pages. `MUSEMAN_HOME_URL` may override it
 /// for local smoke tests, but only to a loopback http URL — never to
 /// an arbitrary site, so a stray environment variable cannot point
 /// signed-in account webviews somewhere else.
 fn home_url() -> String {
-    if let Ok(raw) = std::env::var("MUSE_DECK_HOME_URL") {
+    if let Ok(raw) = std::env::var("MUSEMAN_HOME_URL") {
         if let Ok(url) = Url::parse(&raw) {
             let loopback = matches!(url.host_str(), Some("127.0.0.1") | Some("localhost"));
             if url.scheme() == "http" && loopback {
@@ -948,11 +948,11 @@ fn emit_state(app: &AppHandle) {
     let snap = snapshot(app);
     if let Some(tray) = app.tray_by_id("main") {
         let status = if snap.locked {
-            "Muse Deck — locked".to_string()
+            "Museman — locked".to_string()
         } else {
             match snap.phase {
                 Phase::Connected => format!(
-                    "Muse Deck — {} connected{}",
+                    "Museman — {} connected{}",
                     match snap.route.kind_label() {
                         "manual" => "proxy",
                         "xray" => "VLESS/VMess",
@@ -964,9 +964,9 @@ fn emit_state(app: &AppHandle) {
                         .map(|ip| format!(" ({ip})"))
                         .unwrap_or_default()
                 ),
-                Phase::Connecting => "Muse Deck — connecting…".to_string(),
-                Phase::Failed => "Muse Deck — route blocked (fail-closed)".to_string(),
-                Phase::Off => "Muse Deck — Direct".to_string(),
+                Phase::Connecting => "Museman — connecting…".to_string(),
+                Phase::Failed => "Museman — route blocked (fail-closed)".to_string(),
+                Phase::Off => "Museman — Direct".to_string(),
             }
         };
         let _ = tray.set_tooltip(Some(status));
@@ -1170,7 +1170,7 @@ fn handle_permission_request(
         return PermissionResponse::Deny;
     };
     // Loopback may prompt only under the local smoke-test home page
-    // (MUSE_DECK_HOME_URL), never in production.
+    // (MUSEMAN_HOME_URL), never in production.
     let test_loopback = test_home_active() && matches!(host.as_str(), "127.0.0.1" | "localhost");
     if !media::host_may_prompt(&host) && !test_loopback {
         return PermissionResponse::Deny;
@@ -1303,7 +1303,7 @@ fn handle_download_event(
                     toast(app, &format!("Downloaded to {}", final_path.display()));
                     notify(
                         app,
-                        "Muse Deck — download finished",
+                        "Museman — download finished",
                         &final_path
                             .file_name()
                             .map(|n| n.to_string_lossy().to_string())
@@ -1425,7 +1425,7 @@ fn create_account_webview(app: &AppHandle, account: &Account) -> Result<(), Stri
             // Account-switch signal from the init script
             // (Ctrl+1..9 / Ctrl+Tab inside the page): intercept,
             // deny the navigation, switch in the shell instead.
-            if let Some(target) = url.path().strip_prefix("/__muse-deck-switch/") {
+            if let Some(target) = url.path().strip_prefix("/__museman-switch/") {
                 // Host-bound like the other signals: only the
                 // muse.ai page itself may switch accounts.
                 if !radar::signal_host_allowed(url, test_home_active()) {
@@ -2335,7 +2335,7 @@ fn apply_route(app: &AppHandle, pref: RoutePref, generation: u64) {
         set_phase(app, Event::BeginConnect);
         set_message(
             app,
-            Some("Locked. Unlock Muse Deck to restore the route.".to_string()),
+            Some("Locked. Unlock Museman to restore the route.".to_string()),
         );
         emit_state(app);
         return;
@@ -2353,7 +2353,7 @@ fn apply_route(app: &AppHandle, pref: RoutePref, generation: u64) {
             if was_reconnecting && !pref.is_direct() {
                 notify(
                     app,
-                    "Muse Deck — reconnected",
+                    "Museman — reconnected",
                     "The route is verified again and account pages are back.",
                 );
             }
@@ -2378,7 +2378,7 @@ fn apply_route(app: &AppHandle, pref: RoutePref, generation: u64) {
                 set_phase(app, Event::BeginConnect);
                 set_message(
                     app,
-                    Some("Locked. Unlock Muse Deck to restore the route.".to_string()),
+                    Some("Locked. Unlock Museman to restore the route.".to_string()),
                 );
                 emit_state(app);
                 return;
@@ -2624,7 +2624,7 @@ async fn add_account(app: AppHandle, name: String) -> Result<Snapshot, String> {
 #[tauri::command]
 async fn switch_account(app: AppHandle, account_id: String) -> Result<Snapshot, String> {
     if *app.state::<AppState>().locked.lock().unwrap() {
-        return Err("Muse Deck is locked.".to_string());
+        return Err("Museman is locked.".to_string());
     }
     let (accounts, was_sleeping) = {
         let state = app.state::<AppState>();
@@ -3351,7 +3351,7 @@ async fn open_saved_chat(
     chat_id: String,
 ) -> Result<Snapshot, String> {
     if *app.state::<AppState>().locked.lock().unwrap() {
-        return Err("Muse Deck is locked.".to_string());
+        return Err("Museman is locked.".to_string());
     }
     let (account_id, url) = {
         let state = app.state::<AppState>();
@@ -3618,7 +3618,7 @@ async fn start_new_side_chat(
     title: String,
 ) -> Result<Snapshot, String> {
     if *app.state::<AppState>().locked.lock().unwrap() {
-        return Err("Muse Deck is locked.".to_string());
+        return Err("Museman is locked.".to_string());
     }
     let title = organize::clean_title(&title)?;
     if app
@@ -4210,7 +4210,7 @@ async fn save_ssh_profile(app: AppHandle, input: SshProfileInput) -> Result<Snap
 #[tauri::command]
 async fn delete_alt_profile(app: AppHandle, profile_id: String) -> Result<Snapshot, String> {
     if *app.state::<AppState>().locked.lock().unwrap() {
-        return Err("Muse Deck is locked.".to_string());
+        return Err("Museman is locked.".to_string());
     }
     let reapply = {
         let state = app.state::<AppState>();
@@ -4244,7 +4244,7 @@ async fn delete_alt_profile(app: AppHandle, profile_id: String) -> Result<Snapsh
 #[tauri::command]
 async fn reset_ssh_host_key(app: AppHandle, profile_id: String) -> Result<Snapshot, String> {
     if *app.state::<AppState>().locked.lock().unwrap() {
-        return Err("Muse Deck is locked.".to_string());
+        return Err("Museman is locked.".to_string());
     }
     {
         let state = app.state::<AppState>();
@@ -4603,7 +4603,7 @@ async fn pick_room_save_path(
     filename: String,
 ) -> Result<Option<serde_json::Value>, String> {
     if *app.state::<AppState>().locked.lock().unwrap() {
-        return Err("Muse Deck is locked.".to_string());
+        return Err("Museman is locked.".to_string());
     }
     // The suggested name comes from a room member: keep only its
     // final component so it cannot steer the dialog elsewhere.
@@ -4649,7 +4649,7 @@ async fn write_room_saved_file(
     data_b64: String,
 ) -> Result<String, String> {
     if *app.state::<AppState>().locked.lock().unwrap() {
-        return Err("Muse Deck is locked.".to_string());
+        return Err("Museman is locked.".to_string());
     }
     let path = download::write_parked_save(&id, &data_b64)?;
     Ok(path.to_string_lossy().to_string())
@@ -4813,7 +4813,7 @@ async fn set_auto_approve(
     smart: Option<bool>,
 ) -> Result<Snapshot, String> {
     if *app.state::<AppState>().locked.lock().unwrap() {
-        return Err("Muse Deck is locked.".to_string());
+        return Err("Museman is locked.".to_string());
     }
     {
         let state = app.state::<AppState>();
@@ -4858,7 +4858,7 @@ async fn trust_auto_approve(
     value: String,
 ) -> Result<Snapshot, String> {
     if *app.state::<AppState>().locked.lock().unwrap() {
-        return Err("Muse Deck is locked.".to_string());
+        return Err("Museman is locked.".to_string());
     }
     let cleaned = autoapprove::sanitize_trust_value(&kind, &value)
         .ok_or_else(|| "That trust value is not valid.".to_string())?;
@@ -4895,7 +4895,7 @@ async fn untrust_auto_approve(
     value: String,
 ) -> Result<Snapshot, String> {
     if *app.state::<AppState>().locked.lock().unwrap() {
-        return Err("Muse Deck is locked.".to_string());
+        return Err("Museman is locked.".to_string());
     }
     {
         let state = app.state::<AppState>();
@@ -4919,7 +4919,7 @@ async fn untrust_auto_approve(
 #[tauri::command]
 async fn clear_auto_approve_log(app: AppHandle, account_id: String) -> Result<Snapshot, String> {
     if *app.state::<AppState>().locked.lock().unwrap() {
-        return Err("Muse Deck is locked.".to_string());
+        return Err("Museman is locked.".to_string());
     }
     {
         let state = app.state::<AppState>();
@@ -5173,7 +5173,7 @@ async fn set_media_permission(
     decision: String,
 ) -> Result<Snapshot, String> {
     if *app.state::<AppState>().locked.lock().unwrap() {
-        return Err("Muse Deck is locked.".to_string());
+        return Err("Museman is locked.".to_string());
     }
     let host = media::sanitize_host(&host).ok_or("Invalid site host.")?;
     let test_loopback = test_home_active() && matches!(host.as_str(), "127.0.0.1" | "localhost");
@@ -5616,11 +5616,11 @@ async fn reset_app_data(app: AppHandle) -> Result<Snapshot, String> {
 /// Download & install the newest release in-app: verified against
 /// the release SHA256SUMS.txt before anything runs, then the
 /// platform installer takes over and the app exits so it can be
-/// replaced (the helper relaunches Muse Deck afterwards).
+/// replaced (the helper relaunches Museman afterwards).
 #[tauri::command]
 async fn install_update(app: AppHandle) -> Result<(), String> {
     if *app.state::<AppState>().locked.lock().unwrap() {
-        return Err("Muse Deck is locked.".to_string());
+        return Err("Museman is locked.".to_string());
     }
     // One install at a time: concurrent clicks used to race two
     // downloads into the same temp file and launch two installers.
@@ -5711,7 +5711,7 @@ async fn check_update(app: AppHandle, manual: bool) -> Result<Option<update::Upd
 async fn open_leak_test(app: AppHandle) -> Result<Snapshot, String> {
     let state = app.state::<AppState>();
     if *state.locked.lock().unwrap() {
-        return Err("Unlock Muse Deck first.".to_string());
+        return Err("Unlock Museman first.".to_string());
     }
     let phase = state.machine.lock().unwrap().phase;
     if !matches!(phase, Phase::Off | Phase::Connected) {
@@ -5805,7 +5805,7 @@ async fn open_leak_test(app: AppHandle) -> Result<Snapshot, String> {
 #[tauri::command]
 async fn export_backup(app: AppHandle, password: String) -> Result<Snapshot, String> {
     if *app.state::<AppState>().locked.lock().unwrap() {
-        return Err("Muse Deck is locked.".to_string());
+        return Err("Museman is locked.".to_string());
     }
     let (payload, skipped) = {
         let state = app.state::<AppState>();
@@ -5829,9 +5829,9 @@ async fn export_backup(app: AppHandle, password: String) -> Result<Snapshot, Str
     let mut builder = app
         .dialog()
         .file()
-        .set_title("Save encrypted Muse Deck backup")
-        .set_file_name("muse-deck-backup.json")
-        .add_filter("Muse Deck backup", &["json"]);
+        .set_title("Save encrypted Museman backup")
+        .set_file_name("museman-backup.json")
+        .add_filter("Museman backup", &["json"]);
     if let Some(window) = app.get_window("main") {
         builder = builder.set_parent(&window);
     }
@@ -5865,14 +5865,14 @@ async fn export_backup(app: AppHandle, password: String) -> Result<Snapshot, Str
 #[tauri::command]
 async fn import_backup(app: AppHandle, password: String) -> Result<Snapshot, String> {
     if *app.state::<AppState>().locked.lock().unwrap() {
-        return Err("Muse Deck is locked.".to_string());
+        return Err("Museman is locked.".to_string());
     }
     let (tx, rx) = std::sync::mpsc::channel::<Option<String>>();
     let mut builder = app
         .dialog()
         .file()
-        .set_title("Choose a Muse Deck backup")
-        .add_filter("Muse Deck backup", &["json"]);
+        .set_title("Choose a Museman backup")
+        .add_filter("Museman backup", &["json"]);
     if let Some(window) = app.get_window("main") {
         builder = builder.set_parent(&window);
     }
@@ -5890,7 +5890,7 @@ async fn import_backup(app: AppHandle, password: String) -> Result<Snapshot, Str
     };
     let text = read_text_capped(&path, 16 * 1024 * 1024)
         .map_err(|e| format!("Could not read that file: {e}"))?
-        .ok_or_else(|| "That file is too large to be a Muse Deck backup.".to_string())?;
+        .ok_or_else(|| "That file is too large to be a Museman backup.".to_string())?;
     let mut payload = backup::decrypt_backup(&text, &password)?;
     backup::validate_payload(&mut payload)?;
     // Validate every profile config before touching current data.
@@ -6069,8 +6069,8 @@ const MAX_AUTO_RECONNECTS: u32 = 3;
 fn handle_route_drop(app: &AppHandle, reason: &str) {
     notify(
         app,
-        "Muse Deck — route dropped",
-        "Account traffic is blocked (fail-closed) while Muse Deck reconnects.",
+        "Museman — route dropped",
+        "Account traffic is blocked (fail-closed) while Museman reconnects.",
     );
     let state = app.state::<AppState>();
     if let Some(mut tunnel) = state.engine.lock().unwrap().take() {
@@ -6479,7 +6479,7 @@ pub fn run() {
             let data_dir = match app.path().app_data_dir() {
                 Ok(dir) => dir,
                 Err(e) => {
-                    let fallback = std::env::temp_dir().join("muse-deck");
+                    let fallback = std::env::temp_dir().join("museman");
                     diag::write_startup_error(
                         &fallback,
                         env!("CARGO_PKG_VERSION"),
@@ -6579,7 +6579,7 @@ pub fn run() {
             });
 
             let window = match WindowBuilder::new(app, "main")
-                .title("Muse Deck")
+                .title("Museman")
                 .inner_size(1280.0, 800.0)
                 .min_inner_size(380.0, 520.0)
                 .build()
@@ -6693,7 +6693,7 @@ pub fn run() {
             {
                 use tauri::menu::{Menu, MenuItem};
                 use tauri::tray::TrayIconBuilder;
-                let show = MenuItem::with_id(app, "show", "Show Muse Deck", true, None::<&str>);
+                let show = MenuItem::with_id(app, "show", "Show Museman", true, None::<&str>);
                 let toggle = MenuItem::with_id(app, "toggle-vpn", "Toggle VPN", true, None::<&str>);
                 let lock = MenuItem::with_id(app, "lock", "Lock now", true, None::<&str>);
                 let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>);
@@ -6701,7 +6701,7 @@ pub fn run() {
                     if let Ok(menu) = Menu::with_items(app, &[&show, &toggle, &lock, &quit]) {
                         let mut tray = TrayIconBuilder::with_id("main")
                             .menu(&menu)
-                            .tooltip("Muse Deck")
+                            .tooltip("Museman")
                             .on_menu_event(|app, event| match event.id().as_ref() {
                                 "show" => show_main_window(app),
                                 "toggle-vpn" => toggle_vpn(app),
@@ -6816,7 +6816,7 @@ pub fn run() {
             import_backup,
         ])
         .build(tauri::generate_context!())
-        .expect("error while building Muse Deck")
+        .expect("error while building Museman")
         .run(|app, event| {
             // Every graceful exit path lands here: last window
             // closed, tray Quit (app.exit), OS shutdown. Stop the

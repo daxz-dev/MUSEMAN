@@ -242,7 +242,7 @@ ok("daemon dead room: stops totally, no supervisor restart loop");
 const sharedState = join(tmp, "shared-daemon.json");
 const inviteFor = (slug) => {
   const f = join(tmp, `invite-${slug}.txt`);
-  writeFileSync(f, `setup room ${slug}: musedeck://room?room=${slug}` +
+  writeFileSync(f, `setup room ${slug}: museman://room?room=${slug}` +
     `&name=alpha&token=t&url=${encodeURIComponent(url)}&anon=anon&mode=fast\n`);
   return f;
 };

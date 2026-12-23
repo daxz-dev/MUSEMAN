@@ -1,4 +1,4 @@
-# PRD — Muse Deck
+# PRD — Museman
 
 ## Problem
 

@@ -18,13 +18,13 @@ import { execFileSync } from "node:child_process";
 const read = (p) =>
   readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const main = read(
-  "android/app/src/main/java/com/musedeck/app/MainActivity.kt",
+  "android/app/src/main/java/com/museman/app/MainActivity.kt",
 );
 const iso = read(
-  "android/app/src/main/java/com/musedeck/app/Isolation.kt",
+  "android/app/src/main/java/com/museman/app/Isolation.kt",
 );
 const store = read(
-  "android/app/src/main/java/com/musedeck/app/Store.kt",
+  "android/app/src/main/java/com/museman/app/Store.kt",
 );
 
 let passed = 0;

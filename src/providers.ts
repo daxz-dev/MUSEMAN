@@ -291,9 +291,9 @@ export const PROVIDERS: Provider[] = [
     status: "openvpn-only",
     guideUrl: "https://www.expressvpn.com/support/vpn-setup/manual-config-for-windows-with-openvpn/",
     steps: [],
-    note: "ExpressVPN does not offer manual WireGuard configs — manual setup is OpenVPN (.ovpn) only, and WireGuard exists only inside its own apps. Muse Deck cannot import .ovpn yet (OpenVPN engine is on the roadmap). Workaround: run the ExpressVPN app with split tunneling set to route only Muse Deck, and leave Muse Deck on Direct.",
+    note: "ExpressVPN does not offer manual WireGuard configs — manual setup is OpenVPN (.ovpn) only, and WireGuard exists only inside its own apps. Museman cannot import .ovpn yet (OpenVPN engine is on the roadmap). Workaround: run the ExpressVPN app with split tunneling set to route only Museman, and leave Museman on Direct.",
     stepsId: [],
-    noteId: "ExpressVPN tidak menyediakan config WireGuard manual — setup manualnya hanya OpenVPN (.ovpn), dan WireGuard hanya ada di aplikasi mereka sendiri. Muse Deck belum bisa mengimpor .ovpn (mesin OpenVPN masih ada di roadmap). Cara lain: jalankan aplikasi ExpressVPN dengan split tunneling yang hanya mengarahkan Muse Deck, dan biarkan Muse Deck tetap di Direct.",
+    noteId: "ExpressVPN tidak menyediakan config WireGuard manual — setup manualnya hanya OpenVPN (.ovpn), dan WireGuard hanya ada di aplikasi mereka sendiri. Museman belum bisa mengimpor .ovpn (mesin OpenVPN masih ada di roadmap). Cara lain: jalankan aplikasi ExpressVPN dengan split tunneling yang hanya mengarahkan Museman, dan biarkan Museman tetap di Direct.",
   },
   {
     id: "pia",
@@ -301,9 +301,9 @@ export const PROVIDERS: Provider[] = [
     status: "openvpn-only",
     guideUrl: "https://www.privateinternetaccess.com/blog/set-up-vpn-android/",
     steps: [],
-    note: "PIA does not provide standalone WireGuard configuration files for manual setup. Workaround: run the PIA app with split tunneling for Muse Deck only, and leave Muse Deck on Direct.",
+    note: "PIA does not provide standalone WireGuard configuration files for manual setup. Workaround: run the PIA app with split tunneling for Museman only, and leave Museman on Direct.",
     stepsId: [],
-    noteId: "PIA tidak menyediakan file konfigurasi WireGuard terpisah untuk setup manual. Cara lain: jalankan aplikasi PIA dengan split tunneling khusus untuk Muse Deck saja, dan biarkan Muse Deck tetap di Direct.",
+    noteId: "PIA tidak menyediakan file konfigurasi WireGuard terpisah untuk setup manual. Cara lain: jalankan aplikasi PIA dengan split tunneling khusus untuk Museman saja, dan biarkan Museman tetap di Direct.",
   },
   {
     id: "hma",

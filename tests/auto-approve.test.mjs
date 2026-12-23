@@ -15,13 +15,13 @@ const lib = read("src-tauri/src/lib.rs");
 const store = read("src-tauri/src/store.rs");
 const backup = read("src-tauri/src/backup.rs");
 const kotlin = read(
-  "android/app/src/main/java/com/musedeck/app/AutoApprove.kt",
+  "android/app/src/main/java/com/museman/app/AutoApprove.kt",
 );
 const androidStore = read(
-  "android/app/src/main/java/com/musedeck/app/Store.kt",
+  "android/app/src/main/java/com/museman/app/Store.kt",
 );
 const mainActivity = read(
-  "android/app/src/main/java/com/musedeck/app/MainActivity.kt",
+  "android/app/src/main/java/com/museman/app/MainActivity.kt",
 );
 const main = read("src/main.ts");
 const i18n = read("src/i18n.ts");
@@ -89,12 +89,12 @@ ok("default off desktop/Android, backup forces off, warning gate");
 
 // Signal channel: intercepted navigation, muse.ai only, popup
 // denied, zero IPC (no invoke from account pages).
-assert.match(rust, /__muse-deck-approve\//);
+assert.match(rust, /__museman-approve\//);
 assert.match(lib, /autoapprove::is_signal\(url\)/);
 assert.match(lib, /radar::is_signal\(url\) \|\| autoapprove::is_signal\(url\)/);
-assert.match(mainActivity, /"MuseDeckApprove"/);
+assert.match(mainActivity, /"MusemanApprove"/);
 assert.match(mainActivity, /https:\/\/\*\.muse\.ai/);
-assert.match(mainActivity, /if \(!isPopup\) \{[\s\S]{0,400}MuseDeckApprove/);
+assert.match(mainActivity, /if \(!isPopup\) \{[\s\S]{0,400}MusemanApprove/);
 ok("signal channels bound per account, popups excluded");
 
 // Shell wiring: commands, inbox trust buttons, sheet toggle/log.

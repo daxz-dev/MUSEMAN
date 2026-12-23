@@ -5,7 +5,7 @@
 //! same channel as the account-switch and external-link signals: an
 //! initialization script (installed next to the isolation script on
 //! account webviews only, never on sign-in popups) classifies the
-//! page and navigates to `/__muse-deck-agent/<token>`, which the
+//! page and navigates to `/__museman-agent/<token>`, which the
 //! Rust navigation handler intercepts and denies — nothing loads.
 //!
 //! The signal carries only a whitelisted status token, never an
@@ -27,7 +27,7 @@ use tauri::Url;
 
 /// Path prefix the init script navigates to; intercepted in
 /// `on_navigation` and never actually loaded.
-pub const SIGNAL_PREFIX: &str = "/__muse-deck-agent/";
+pub const SIGNAL_PREFIX: &str = "/__museman-agent/";
 
 /// Working with no page change for longer than this is "stuck".
 pub const STUCK_AFTER_SECS: u64 = 600;
@@ -313,8 +313,8 @@ pub fn init_script() -> &'static str {
   var onMuse = host === 'muse.ai' || host.endsWith('.muse.ai');
   var onLoopback = host === '127.0.0.1' || host === 'localhost';
   if (!onMuse && !onLoopback) return;
-  if (window.__museDeckAgentRadar) return;
-  window.__museDeckAgentRadar = true;
+  if (window.__musemanAgentRadar) return;
+  window.__musemanAgentRadar = true;
 
   var APPROVE = /^(approve|allow|accept|setujui|izinkan|terima)\b/;
   var DENY = /^(deny|reject|decline|tolak|batalkan)\b/;
@@ -417,7 +417,7 @@ pub fn init_script() -> &'static str {
       lastHeartbeat = Date.now();
       mutationAtHeartbeat = lastMutation;
     }
-    location.assign('/__muse-deck-agent/' + token);
+    location.assign('/__museman-agent/' + token);
   }
 
   var lastUsage = null;
@@ -636,7 +636,7 @@ pub fn init_script() -> &'static str {
     if (token === lastUsage && now - lastUsageSentAt < 30000) return false;
     lastUsage = token;
     lastUsageSentAt = now;
-    location.assign('/__muse-deck-agent/' + token);
+    location.assign('/__museman-agent/' + token);
     return true;
   }
 
@@ -663,7 +663,7 @@ pub fn init_script() -> &'static str {
           lastHeartbeat = now;
           var changed = lastMutation > mutationAtHeartbeat;
           mutationAtHeartbeat = lastMutation;
-          location.assign('/__muse-deck-agent/' +
+          location.assign('/__museman-agent/' +
             (changed ? 'working' : 'working-quiet'));
         }
       }
@@ -703,14 +703,14 @@ mod tests {
     fn usage_signal_is_strictly_shaped() {
         use UsageHalf::{Absent, Present, Unknown};
         assert_eq!(
-            parse_signal(&url("https://muse.ai/__muse-deck-agent/usage-w3-a1000")),
+            parse_signal(&url("https://muse.ai/__museman-agent/usage-w3-a1000")),
             Some(PageSignal::Usage {
                 weekly_used_pct: Present(3),
                 additional_millions: Present(1000)
             })
         );
         assert_eq!(
-            parse_signal(&url("https://muse.ai/__muse-deck-agent/usage-wx-a250")),
+            parse_signal(&url("https://muse.ai/__museman-agent/usage-wx-a250")),
             Some(PageSignal::Usage {
                 weekly_used_pct: Unknown,
                 additional_millions: Present(250)
@@ -718,27 +718,27 @@ mod tests {
         );
         // n = a complete scan proved that section is gone.
         assert_eq!(
-            parse_signal(&url("https://muse.ai/__muse-deck-agent/usage-w9-an")),
+            parse_signal(&url("https://muse.ai/__museman-agent/usage-w9-an")),
             Some(PageSignal::Usage {
                 weekly_used_pct: Present(9),
                 additional_millions: Absent
             })
         );
         assert_eq!(
-            parse_signal(&url("https://muse.ai/__muse-deck-agent/usage-wn-a250")),
+            parse_signal(&url("https://muse.ai/__museman-agent/usage-wn-a250")),
             Some(PageSignal::Usage {
                 weekly_used_pct: Absent,
                 additional_millions: Present(250)
             })
         );
         for raw in [
-            "https://muse.ai/__muse-deck-agent/usage-w101-a1",
-            "https://muse.ai/__muse-deck-agent/usage-wx-ax",
+            "https://muse.ai/__museman-agent/usage-w101-a1",
+            "https://muse.ai/__museman-agent/usage-wx-ax",
             // Both sections claimed gone: no parsed anchor, so
             // the scan never proved it was the Usage screen.
-            "https://muse.ai/__muse-deck-agent/usage-wn-an",
-            "https://muse.ai/__muse-deck-agent/usage-3-1000",
-            "https://muse.ai/__muse-deck-agent/usage-w3-a99999999",
+            "https://muse.ai/__museman-agent/usage-wn-an",
+            "https://muse.ai/__museman-agent/usage-3-1000",
+            "https://muse.ai/__museman-agent/usage-w3-a99999999",
         ] {
             assert_eq!(parse_signal(&url(raw)), None, "{raw}");
         }
@@ -819,23 +819,23 @@ mod tests {
     #[test]
     fn signal_tokens_are_whitelisted() {
         assert_eq!(
-            parse_signal(&url("https://muse.ai/__muse-deck-agent/working")),
+            parse_signal(&url("https://muse.ai/__museman-agent/working")),
             Some(PageSignal::Working)
         );
         assert_eq!(
-            parse_signal(&url("https://muse.ai/__muse-deck-agent/working-quiet")),
+            parse_signal(&url("https://muse.ai/__museman-agent/working-quiet")),
             Some(PageSignal::WorkingQuiet)
         );
         assert_eq!(
-            parse_signal(&url("https://muse.ai/__muse-deck-agent/waiting-approval")),
+            parse_signal(&url("https://muse.ai/__museman-agent/waiting-approval")),
             Some(PageSignal::WaitingApproval)
         );
         // No account id, no extra segments, no invented tokens: a
         // page can only ever report its own account's status.
         for raw in [
-            "https://muse.ai/__muse-deck-agent/working/other-account",
-            "https://muse.ai/__muse-deck-agent/stuck",
-            "https://muse.ai/__muse-deck-agent/",
+            "https://muse.ai/__museman-agent/working/other-account",
+            "https://muse.ai/__museman-agent/stuck",
+            "https://muse.ai/__museman-agent/",
             "https://muse.ai/chat/123",
         ] {
             assert_eq!(parse_signal(&url(raw)), None, "{raw}");
@@ -845,24 +845,24 @@ mod tests {
     #[test]
     fn only_muse_hosts_may_report() {
         assert!(signal_host_allowed(
-            &url("https://muse.ai/__muse-deck-agent/idle"),
+            &url("https://muse.ai/__museman-agent/idle"),
             false
         ));
         assert!(signal_host_allowed(
-            &url("https://www.muse.ai/__muse-deck-agent/idle"),
+            &url("https://www.muse.ai/__museman-agent/idle"),
             false
         ));
         for raw in [
-            "https://accounts.google.com/__muse-deck-agent/working",
-            "https://muse.ai.evil.example/__muse-deck-agent/working",
-            "http://muse.ai/__muse-deck-agent/working",
-            "http://127.0.0.1:8080/__muse-deck-agent/working",
+            "https://accounts.google.com/__museman-agent/working",
+            "https://muse.ai.evil.example/__museman-agent/working",
+            "http://muse.ai/__museman-agent/working",
+            "http://127.0.0.1:8080/__museman-agent/working",
         ] {
             assert!(!signal_host_allowed(&url(raw), false), "{raw}");
         }
         // Loopback only under the smoke-test home.
         assert!(signal_host_allowed(
-            &url("http://127.0.0.1:8080/__muse-deck-agent/working"),
+            &url("http://127.0.0.1:8080/__museman-agent/working"),
             true
         ));
     }
@@ -951,7 +951,7 @@ mod tests {
     #[test]
     fn script_carries_detection_and_signal() {
         let script = init_script();
-        assert!(script.contains("/__muse-deck-agent/"));
+        assert!(script.contains("/__museman-agent/"));
         assert!(script.contains("waiting-approval"));
         assert!(script.contains("working-quiet"));
         // Host gate inside the script too: auth pages stay silent.

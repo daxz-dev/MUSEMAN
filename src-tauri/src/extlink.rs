@@ -16,7 +16,7 @@ use tauri::Url;
 
 /// Path prefix the init script navigates to; intercepted in
 /// `on_navigation` and never actually loaded.
-pub const SIGNAL_PREFIX: &str = "/__muse-deck-external/";
+pub const SIGNAL_PREFIX: &str = "/__museman-external/";
 
 /// Hosts that stay inside the account webview (Muse itself and the
 /// sign-in providers). Mirrors `navigation_allowed` in lib.rs.
@@ -148,8 +148,8 @@ fn percent_decode(input: &str) -> Option<String> {
 /// behaviour, including auth popups.
 pub fn init_script() -> &'static str {
     r#"(function () {
-  if (window.__museDeckExternalLinks) return;
-  window.__museDeckExternalLinks = true;
+  if (window.__musemanExternalLinks) return;
+  window.__musemanExternalLinks = true;
   var IN_APP = ['muse.ai','accounts.google.com','facebook.com',
     'appleid.apple.com','login.microsoftonline.com','meta.com',
     'instagram.com'];
@@ -165,7 +165,7 @@ pub fn init_script() -> &'static str {
     } catch (e) { return null; }
   }
   function signal(href) {
-    location.assign('/__muse-deck-external/' + encodeURIComponent(href));
+    location.assign('/__museman-external/' + encodeURIComponent(href));
   }
   document.addEventListener('click', function (event) {
     if (event.defaultPrevented || event.button !== 0) return;
@@ -212,8 +212,8 @@ mod tests {
     #[test]
     fn external_https_link_is_opened() {
         assert_eq!(
-            external_target(&url("https://github.com/moccalatte/muse-deck/releases")),
-            Some("https://github.com/moccalatte/muse-deck/releases".to_string())
+            external_target(&url("https://github.com/moccalatte/museman/releases")),
+            Some("https://github.com/moccalatte/museman/releases".to_string())
         );
     }
 
@@ -246,7 +246,7 @@ mod tests {
 
     #[test]
     fn signal_round_trips() {
-        let target = "https://github.com/moccalatte/muse-deck/releases/tag/v0.3.3?x=1&y=2";
+        let target = "https://github.com/moccalatte/museman/releases/tag/v0.3.3?x=1&y=2";
         let encoded = target
             .replace('%', "%25")
             .replace(':', "%3A")
@@ -268,7 +268,7 @@ mod tests {
             "https://x-marketing.fbthirdpartypixel.com/tr/muse-ai/",
             "https://js.stripe.com/v3/controller-with-preconnect-abc.html",
             "https://js.stripe.com/v3/m-outer-abc.html",
-            "https://github.com/moccalatte/muse-deck/releases",
+            "https://github.com/moccalatte/museman/releases",
             "http://example.com/",
             "file:///etc/passwd",
         ] {
@@ -312,11 +312,11 @@ mod tests {
         // The deny above must not break real clicks: the init
         // script signals them and the shell opens the target.
         let signal = url(
-            "https://muse.ai/__muse-deck-external/https%3A%2F%2Fgithub.com%2Fmoccalatte%2Fmuse-deck",
+            "https://muse.ai/__museman-external/https%3A%2F%2Fgithub.com%2Fmoccalatte%2Fmuseman",
         );
         assert_eq!(
             parse_signal(&signal),
-            Some("https://github.com/moccalatte/muse-deck".to_string())
+            Some("https://github.com/moccalatte/museman".to_string())
         );
     }
 
@@ -334,15 +334,15 @@ mod tests {
         // foreign iframe navigating to the signal path on its own
         // origin must not open the system browser.
         assert!(signal_host_allowed(
-            &url("https://accounts.google.com/__muse-deck-external/x"),
+            &url("https://accounts.google.com/__museman-external/x"),
             false
         ));
         assert!(!signal_host_allowed(
-            &url("https://js.stripe.com/__muse-deck-external/x"),
+            &url("https://js.stripe.com/__museman-external/x"),
             false
         ));
         assert!(!signal_host_allowed(
-            &url("http://accounts.google.com/__muse-deck-external/x"),
+            &url("http://accounts.google.com/__museman-external/x"),
             false
         ));
         // Page script must not forge the click/open signals.
@@ -353,7 +353,7 @@ mod tests {
 
     #[test]
     fn signal_to_internal_or_scheme_is_refused() {
-        let signal = url("https://muse.ai/__muse-deck-external/https%3A%2F%2Fmuse.ai%2Fchat");
+        let signal = url("https://muse.ai/__museman-external/https%3A%2F%2Fmuse.ai%2Fchat");
         assert!(is_signal(&signal));
         assert_eq!(parse_signal(&signal), None);
     }

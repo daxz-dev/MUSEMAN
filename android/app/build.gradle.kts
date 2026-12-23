@@ -7,23 +7,23 @@ plugins {
 // secrets in CI). The keystore and its passwords never live in this repo.
 // Local builds without those variables fall back to the debug key so
 // `assembleRelease` still produces an installable APK for testing; the
-// release workflow sets MUSEDECK_REQUIRE_RELEASE_SIGNING=1 so a missing
+// release workflow sets MUSEMAN_REQUIRE_RELEASE_SIGNING=1 so a missing
 // secret fails the build instead of silently shipping a debug-signed APK.
-val releaseKeystorePath: String? = System.getenv("MUSEDECK_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
-val requireReleaseSigning = System.getenv("MUSEDECK_REQUIRE_RELEASE_SIGNING") == "1"
+val releaseKeystorePath: String? = System.getenv("MUSEMAN_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
+val requireReleaseSigning = System.getenv("MUSEMAN_REQUIRE_RELEASE_SIGNING") == "1"
 if (requireReleaseSigning && releaseKeystorePath == null) {
     throw GradleException(
-        "MUSEDECK_REQUIRE_RELEASE_SIGNING=1 but MUSEDECK_KEYSTORE_PATH is not set. " +
+        "MUSEMAN_REQUIRE_RELEASE_SIGNING=1 but MUSEMAN_KEYSTORE_PATH is not set. " +
             "Refusing to build a release APK without the release keystore secret."
     )
 }
 
 android {
-    namespace = "com.musedeck.app"
+    namespace = "com.museman.app"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.musedeck.app"
+        applicationId = "com.museman.app"
         minSdk = 26
         targetSdk = 35
         versionCode = 21
@@ -36,11 +36,11 @@ android {
                 storeFile = file(releaseKeystorePath)
                 // The current release keystore is PKCS12; a .jks path
                 // still works for anyone building with an old JKS file.
-                storeType = System.getenv("MUSEDECK_KEYSTORE_TYPE")
+                storeType = System.getenv("MUSEMAN_KEYSTORE_TYPE")
                     ?: if (releaseKeystorePath.endsWith(".jks")) "JKS" else "PKCS12"
-                storePassword = System.getenv("MUSEDECK_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("MUSEDECK_KEY_ALIAS") ?: "musedeck"
-                keyPassword = System.getenv("MUSEDECK_KEY_PASSWORD")
+                storePassword = System.getenv("MUSEMAN_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("MUSEMAN_KEY_ALIAS") ?: "museman"
+                keyPassword = System.getenv("MUSEMAN_KEY_PASSWORD")
                 // Play Protect / installer modern: skema tanda tangan
                 // v2+v3 eksplisit (v1 lama tidak dipakai, minSdk 26).
                 enableV1Signing = false

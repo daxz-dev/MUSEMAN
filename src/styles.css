@@ -1,4 +1,4 @@
-/* Muse Deck — ultra-compact desktop shell, Apple-style.
+/* Museman — ultra-compact desktop shell, Apple-style.
    One density only (no Comfortable mode): 44px icon rail, 200px
    panel column, 36px top bar, 22px status strip, 42px account
    rows, 11-12px text, 15px icons. Font sizes are rem-based and
@@ -1170,3 +1170,91 @@ html[data-theme="dark"] .room-warn { background: rgba(255,159,10,.18); }
 audio.room-media-popup-player { background: transparent; }
 .room-media-popup-icon { font-size: 4rem; line-height: 1.2; }
 .room-media-popup-text { max-width: 100%; width: 100%; max-height: min(60vh, 520px); }
+
+/* ---------- Multi-profile session switcher (topbar dropdown) ----------
+   Model-selector look: one compact pill in the 36px top bar; the menu
+   floats above the shell, never above the native account view (it is
+   hidden by the full-page panels and the switch lives in the topbar). */
+.switcher-slot { position: relative; flex: none; min-width: 0; }
+.switcher-btn { display: flex; align-items: center; gap: 6px; max-width: 180px; height: 22px; padding: 0 8px; border: 1px solid var(--hairline); border-radius: 980px; background: var(--surface); color: var(--ink); font-size: 0.75rem; }
+.switcher-btn:hover { background: var(--fill); }
+.switcher-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.switcher-chev { width: 10px; height: 10px; flex: none; stroke: currentColor; stroke-width: 2; fill: none; opacity: 0.6; }
+.switcher-dot { flex: none; font-size: 0.625rem; line-height: 1; }
+.sw-dot-active { color: var(--success); }
+.sw-dot-busy { color: var(--warning); }
+.sw-dot-limit { color: var(--danger); }
+.sw-dot-sleep { color: var(--ink-3); }
+.sw-dot-signin { color: var(--warning); }
+.sw-dot-idle { color: var(--ink-3); }
+.switcher-menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 70; width: 300px; max-width: 86vw; max-height: min(70vh, 480px); overflow-y: auto; background: var(--surface); border-radius: 14px; box-shadow: var(--shadow-float); padding: 10px; }
+.switcher-menu-head { display: flex; flex-direction: column; gap: 6px; padding: 2px 4px 8px; border-bottom: 1px solid var(--hairline); margin-bottom: 6px; }
+.switcher-auto { display: flex; gap: 6px; align-items: flex-start; font-size: 0.75rem; color: var(--ink-2); cursor: pointer; }
+.switcher-auto input { flex: none; margin-top: 1px; }
+.switcher-list { display: flex; flex-direction: column; gap: 2px; }
+.switcher-empty { padding: 8px 4px; }
+.switcher-row { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 10px; cursor: pointer; }
+.switcher-row:hover, .switcher-row:focus-visible { background: var(--fill); outline: none; }
+.switcher-row-active { background: rgba(0,113,227,.10); }
+.switcher-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.switcher-row-name { font-weight: 600; font-size: 0.8125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.switcher-row-meta { display: flex; gap: 4px; flex-wrap: wrap; }
+.switcher-chip { font-size: 0.625rem; font-weight: 650; padding: 1px 7px; border-radius: 980px; background: var(--fill); color: var(--ink-2); }
+.sw-chip-active { background: rgba(52,199,89,.16); color: #1d7a3a; }
+html[data-theme="dark"] .sw-chip-active { color: var(--success); }
+.sw-chip-busy, .sw-chip-signin { background: rgba(255,149,0,.16); color: #9a5b00; }
+html[data-theme="dark"] .sw-chip-busy, html[data-theme="dark"] .sw-chip-signin { color: var(--warning); }
+.sw-chip-limit { background: rgba(255,59,48,.14); color: #d70015; }
+html[data-theme="dark"] .sw-chip-limit { color: var(--danger); }
+.switcher-chip-ctx { background: rgba(0,113,227,.12); color: var(--accent-link); }
+.switcher-row-actions { flex: none; display: flex; gap: 2px; }
+.switcher-fallback { position: fixed; top: 40px; left: 50%; transform: translateX(-50%); z-index: 75; display: flex; align-items: center; gap: 8px; max-width: min(92vw, 560px); padding: 8px 12px; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-float); font-size: 0.8125rem; }
+.switcher-fallback-text { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.switcher-modal textarea.switcher-snapshot-input { width: 100%; font-family: inherit; font-size: 0.8125rem; margin-top: 8px; }
+.switcher-ctx-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; max-height: 50vh; overflow-y: auto; }
+.switcher-ctx-item { border: 1px solid var(--hairline); border-radius: 10px; padding: 8px 10px; }
+.switcher-ctx-meta { font-size: 0.6875rem; color: var(--ink-3); margin-bottom: 3px; }
+.switcher-ctx-text { font-size: 0.8125rem; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+
+/* ---------- Multi-AI room (full page, mirrors .room-open) ---------- */
+#app.airoom-open { grid-template-columns: 44px 1fr; grid-template-areas: "rail topbar" "rail main" "rail status"; }
+#app.airoom-open #sidebar { display: none; }
+#app.airoom-open #view-host { display: none; }
+.airoom-provider-list { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 4px; }
+.airoom-provider { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border: 1px solid var(--hairline); border-radius: 11px; }
+.airoom-provider-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; cursor: pointer; }
+.airoom-provider-name { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.airoom-kind { flex: none; font-size: 0.625rem; font-weight: 650; padding: 1px 7px; border-radius: 980px; background: rgba(0,113,227,.12); color: var(--accent-link); }
+.airoom-provider-actions { flex: none; display: flex; gap: 2px; }
+.airoom-check-row { margin: 4px 0 6px; font-size: 0.75rem; }
+.airoom-member-list { display: flex; flex-direction: column; gap: 2px; max-height: 260px; overflow-y: auto; }
+.airoom-member-group { font-size: 0.6875rem; font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 8px; }
+.airoom-member { display: flex; align-items: center; gap: 7px; padding: 5px 6px; border-radius: 8px; cursor: pointer; }
+.airoom-member:hover { background: var(--fill); }
+.airoom-member-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.airoom-member-st { margin-left: auto; flex: none; font-size: 0.6875rem; color: var(--warning); }
+.airoom-member-limit { color: var(--danger); }
+.ai-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--mc, var(--accent)); }
+.airoom-item-active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.airoom-turn { flex: none; min-height: 14px; font-size: 0.6875rem; color: var(--ink-3); }
+.airoom-turn:empty { display: none; }
+.airoom-messages { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 10px 2px; display: flex; flex-direction: column; gap: 8px; }
+.ai-msg { max-width: min(82%, 680px); align-self: flex-start; background: var(--fill); border-radius: 14px; border-bottom-left-radius: 5px; padding: 8px 11px; border-left: 3px solid transparent; }
+.ai-msg-model { border-left-color: var(--mc, var(--accent)); }
+.ai-msg-user { align-self: flex-end; background: rgba(0,113,227,.14); border-bottom-left-radius: 14px; border-bottom-right-radius: 5px; border-left: none; }
+.ai-msg-system { align-self: center; max-width: 92%; background: none; border: 1px dashed var(--hairline); border-radius: 10px; color: var(--ink-2); font-size: 0.75rem; }
+.ai-msg-head { display: flex; gap: 8px; align-items: baseline; font-size: 0.75rem; }
+.ai-msg-author { color: var(--mc, var(--ink)); }
+.ai-msg-user .ai-msg-author, .ai-msg-system .ai-msg-author { color: var(--ink); }
+.ai-msg-time, .ai-msg-usage { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.ai-badge { font-size: 0.625rem; font-weight: 650; padding: 0 6px; border-radius: 980px; background: rgba(0,113,227,.12); color: var(--accent-link); }
+.ai-copy-btn { margin-left: auto; }
+.ai-msg-body { margin-top: 2px; font-size: 0.875rem; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.airoom-composer-row { flex: none; display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+.airoom-modal { width: min(560px, 94vw); }
+.airoom-modal select, .airoom-modal input[type="text"], .airoom-modal input[type="password"] { width: 100%; height: 32px; margin-top: 2px; }
+.airoom-modal .row-gap { margin-top: 10px; }
+.aipe-models { display: flex; flex-wrap: wrap; gap: 6px; max-height: 180px; overflow-y: auto; margin: 4px 0 8px; }
+.ai-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 980px; background: var(--fill); font-size: 0.75rem; }
+.ai-chip button { border: none; background: none; color: var(--ink-3); padding: 0 2px; font-size: 0.875rem; line-height: 1; }
+.ai-chip button:hover { color: var(--danger); }

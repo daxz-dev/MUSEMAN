@@ -195,7 +195,7 @@ export function setupInstruction(
   // installs from the link (mode rides in the link). All detail
   // — cursor, dedupe, dead-room stop, replace-old — lives in
   // roomchat/agent/SKILL.md "Install from an invite link".
-  const skill = "https://raw.githubusercontent.com/moccalatte/muse-deck/main/roomchat/agent/SKILL.md";
+  const skill = "https://raw.githubusercontent.com/moccalatte/museman/main/roomchat/agent/SKILL.md";
   const link = withSetupMode(inviteLink, mode);
   const label = lang === "id"
     ? mode === "both"
@@ -386,7 +386,7 @@ export function buildChatExport(
   });
   unique.sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0));
   return {
-    app: "muse-deck", kind: "roomchat-export", version: 1,
+    app: "museman", kind: "roomchat-export", version: 1,
     room: roomTitle, exported_at: exportedAt,
     messages: unique.map((m) => {
       const media = normalizeMedia(m.media);
@@ -433,7 +433,7 @@ export function chatExportMarkdown(
   const byId = new Map(exported.messages.map((m) => [m.id, m]));
   const lines = [
     `# ${oneLine(roomTitle)}`, "",
-    `<!-- muse-deck roomchat chat-export v2 ${
+    `<!-- museman roomchat chat-export v2 ${
       commentJson({ room: roomTitle, exported_at: exportedAt })} -->`, "",
   ];
   for (const m of exported.messages) {
@@ -447,7 +447,7 @@ export function chatExportMarkdown(
           ? `${oneLine(quoted.from)}: ${quoteExcerpt(quoted.body || quoted.media?.name || "")}`
           : `#${m.reply_to}`}` : "";
     lines.push(
-      `<!-- muse-deck-msg ${commentJson({
+      `<!-- museman-msg ${commentJson({
         id: m.id, from: m.from, created_at: m.created_at,
         reply_to: m.reply_to,
         mediaName: m.media?.name || "",
@@ -462,11 +462,11 @@ export function chatExportMarkdown(
     lines.push("");
     if (m.body) {
       for (const line of m.body.split("\n")) {
-        lines.push(/^<!--\s*\/?muse-deck/.test(line)
-          ? `<!-- muse-deck-esc -->${line}` : line);
+        lines.push(/^<!--\s*\/?museman/.test(line)
+          ? `<!-- museman-esc -->${line}` : line);
       }
     }
-    lines.push("<!-- /muse-deck-msg -->", "");
+    lines.push("<!-- /museman-msg -->", "");
   }
   return lines.join("\n");
 }
@@ -537,7 +537,7 @@ function parseChatImportJson(trimmed: string): ChatImport | null {
   // Strict shape: only our export. A bare array / missing kind /
   // future version is rejected, never coerced into a fake preview.
   if (root.kind !== "roomchat-export") return null;
-  if (root.app !== undefined && root.app !== "muse-deck") return null;
+  if (root.app !== undefined && root.app !== "museman") return null;
   if (root.version !== undefined && root.version !== 1) return null;
   const room = optString(root.room);
   if (room === null || room.length > 500 ||
@@ -590,9 +590,9 @@ function parseChatImportMarkdown(lines: string[]): ChatImport | null {
   for (; i < lines.length && i < 20; i++) {
     const line = lines[i].trim();
     if (!line) continue;
-    const v2 = /^<!-- muse-deck roomchat chat-export v(\d+)(?:\s+(.*))? -->$/
+    const v2 = /^<!-- museman roomchat chat-export v(\d+)(?:\s+(.*))? -->$/
       .exec(line);
-    const v1 = /^<!-- muse-deck roomchat-export v(\d+)(?:\s*·.*)? -->$/
+    const v1 = /^<!-- museman roomchat-export v(\d+)(?:\s*·.*)? -->$/
       .exec(line);
     if (v2 || v1) {
       version = Number((v2 || v1)![1]);
@@ -621,7 +621,7 @@ function parseChatImportMarkdown(lines: string[]): ChatImport | null {
     let idx = 0;
     while (idx < rest.length) {
       if (!rest[idx].trim()) { idx++; continue; }
-      const head = /^\s{0,3}<!-- muse-deck-msg (.*) -->\s*$/.exec(rest[idx]);
+      const head = /^\s{0,3}<!-- museman-msg (.*) -->\s*$/.exec(rest[idx]);
       if (!head) return null; // stray content between blocks
       let meta: { id?: unknown; from?: unknown; created_at?: unknown;
         reply_to?: unknown; mediaName?: unknown; mediaKind?: unknown;
@@ -651,7 +651,7 @@ function parseChatImportMarkdown(lines: string[]): ChatImport | null {
       const block: string[] = [];
       idx++;
       while (idx < rest.length &&
-             !/^\s{0,3}<!-- \/muse-deck-msg -->\s*$/.test(rest[idx])) {
+             !/^\s{0,3}<!-- \/museman-msg -->\s*$/.test(rest[idx])) {
         block.push(rest[idx++]);
       }
       if (idx >= rest.length) return null; // truncated file
@@ -663,8 +663,8 @@ function parseChatImportMarkdown(lines: string[]): ChatImport | null {
       if (mediaLabel && block[pos] === mediaLabel) pos++;
       if (block[pos] === "") pos++; // one blank separator
       const body = block.slice(pos)
-        .map((l) => l.startsWith("<!-- muse-deck-esc -->")
-          ? l.slice("<!-- muse-deck-esc -->".length) : l)
+        .map((l) => l.startsWith("<!-- museman-esc -->")
+          ? l.slice("<!-- museman-esc -->".length) : l)
         .join("\n");
       const msg = blankImport(meta.from, body, created, mediaName);
       msg.id = id; msg.replyTo = replyTo;
@@ -801,7 +801,7 @@ export function inviteFileContents(
   const mode = normalizeSetupMode(u.searchParams.get("mode"));
   const q = (v: string) => `"${v.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
   const env = [
-    "# Muse Deck roomchat invite — secret, keep private (chmod 600).",
+    "# Museman roomchat invite — secret, keep private (chmod 600).",
     `SUPABASE_URL=${q(url)}`,
     `ANON_KEY=${q(anon)}`,
     `ROOM=${q(room)}`,
@@ -905,7 +905,7 @@ export function pastedFileName(
 export function roomExportFileName(title: string, kind: "json" | "md"): string {
   const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "").slice(0, 40) || "room";
-  return `muse-deck-room-${slug}.${kind}`;
+  return `museman-room-${slug}.${kind}`;
 }
 
 /** One imported message as posted into the target room: original
@@ -955,8 +955,8 @@ function b64ToBytes(b64: string): Uint8Array {
   return out;
 }
 interface RoomTask { id: number; title: string; status: string; assignee?: string | null }
-const LS = "muse-deck.roomchat";
-const LS_PROMPTS = "muse-deck.prompts";
+const LS = "museman.roomchat";
+const LS_PROMPTS = "museman.prompts";
 const NAME_RE = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
 const TASK_STATUSES = ["open", "doing", "blocked", "done"];
 
@@ -1148,7 +1148,7 @@ export function initRoomchat(getAccounts: () => Array<{ id: string; name: string
     on: boolean; accountIds: string[]; cursor: number;
     memberNames: Record<string, string>;
   }
-  const LS_BRIDGE = "muse-deck.roomchat.bridge";
+  const LS_BRIDGE = "museman.roomchat.bridge";
   const loadBridge = (): Record<string, BridgeCfg> => {
     try {
       const raw = JSON.parse(localStorage.getItem(LS_BRIDGE) || "{}") as
@@ -1214,7 +1214,7 @@ export function initRoomchat(getAccounts: () => Array<{ id: string; name: string
 
   function inviteLink(entry: RoomEntry, name: string, token: string): string {
     // Every new invite carries the one both-active setup.
-    return `musedeck://room?room=${encodeURIComponent(entry.room)}&name=${encodeURIComponent(name)}&token=${encodeURIComponent(token)}&url=${encodeURIComponent(store.url)}&anon=${encodeURIComponent(store.anon)}&mode=both`;
+    return `museman://room?room=${encodeURIComponent(entry.room)}&name=${encodeURIComponent(name)}&token=${encodeURIComponent(token)}&url=${encodeURIComponent(store.url)}&anon=${encodeURIComponent(store.anon)}&mode=both`;
   }
   /** A stored link names its member; after a rename the same
    *  token keeps working under the new name. */
@@ -1243,7 +1243,7 @@ export function initRoomchat(getAccounts: () => Array<{ id: string; name: string
   function downloadInvite(name: string, link: string, kind: "txt" | "env") {
     const files = inviteFileContents(link, name, getUiLanguage());
     if (!files) { announce(t("roomBadInvite")); return; }
-    const file = `muse-deck-invite-${name}.${kind}`;
+    const file = `museman-invite-${name}.${kind}`;
     downloadTextFile(
       file,
       kind === "txt" ? files.txt : files.env,
@@ -1752,7 +1752,7 @@ export function initRoomchat(getAccounts: () => Array<{ id: string; name: string
     const room = u.searchParams.get("room") || "";
     const token = u.searchParams.get("token") || "";
     const name = u.searchParams.get("name") || store.lastName;
-    if (u.protocol !== "musedeck:" || !room || !token || !name) {
+    if (u.protocol !== "museman:" || !room || !token || !name) {
       status(t("roomBadInvite")); return;
     }
     const url = normalizeSupabaseUrl(u.searchParams.get("url") || "") || store.url;
@@ -3667,7 +3667,7 @@ export function initRoomchat(getAccounts: () => Array<{ id: string; name: string
         `ROOM_INVITE=${shq(link)} AI_BASE_URL=${shq(endpoint)} ` +
         `AI_MODEL=${shq(model)} AI_API_KEY='ISI-KEY-KAMU' ` +
         `node ai-worker.mjs --both` +
-        `  # ambil ai-worker.mjs dari roomchat/agent/ di repo Muse Deck`;
+        `  # ambil ai-worker.mjs dari roomchat/agent/ di repo Museman`;
       const ok = await copyText(cmd);
       announce(ok ? t("roomAiCopied", { name }) : cmd);
       void poll(true);
@@ -3770,7 +3770,7 @@ export function initRoomchat(getAccounts: () => Array<{ id: string; name: string
   document.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f" && $("panel-room").classList.contains("hidden")) {
       e.preventDefault();
-      const bar = $("find-bar"); bar.classList.toggle("hidden"); document.dispatchEvent(new CustomEvent("musedeck-findbar"));
+      const bar = $("find-bar"); bar.classList.toggle("hidden"); document.dispatchEvent(new CustomEvent("museman-findbar"));
       if (!bar.classList.contains("hidden")) ($("find-input") as HTMLInputElement).focus();
     }
   });
@@ -3795,14 +3795,14 @@ export function initRoomchat(getAccounts: () => Array<{ id: string; name: string
     close.textContent = "✕";
     close.addEventListener("click", () => {
       $("find-bar").classList.add("hidden");
-      document.dispatchEvent(new CustomEvent("musedeck-findbar"));
+      document.dispatchEvent(new CustomEvent("museman-findbar"));
     });
     $("find-bar").appendChild(close);
   }
   renderFindBar();
   ($("find-input") as HTMLInputElement).addEventListener("keydown", (e) => {
     if (e.key === "Enter") { e.preventDefault(); $("find-go").click(); }
-    if (e.key === "Escape") { e.preventDefault(); $("find-bar").classList.add("hidden"); document.dispatchEvent(new CustomEvent("musedeck-findbar")); }
+    if (e.key === "Escape") { e.preventDefault(); $("find-bar").classList.add("hidden"); document.dispatchEvent(new CustomEvent("museman-findbar")); }
   });
   $("find-go").addEventListener("click", () => {
     void invoke("find_in_page", { query: ($("find-input") as HTMLInputElement).value }).catch(() => {});

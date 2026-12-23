@@ -34,7 +34,7 @@ ok("account + auth navigation share the silent-deny policy");
 // webviews, plus the user-gesture new-window handler.
 assert.equal(lib.split("extlink::parse_signal(url)").length - 1, 2);
 assert.ok(lib.includes("open_external_system(&app_popup, &url)"));
-assert.match(extlink, /__muse-deck-external\//);
+assert.match(extlink, /__museman-external\//);
 ok("clicked external links still open via signal + new-window handler");
 
 console.log(`\nALL ${passed} CHECKS PASSED`);

@@ -116,7 +116,7 @@ async function setup({ storedRole, rpc }) {
     getItem: (k) => store.get(k) ?? null,
     setItem: (k, v) => store.set(k, String(v)),
   };
-  store.set("muse-deck.roomchat", JSON.stringify({
+  store.set("museman.roomchat", JSON.stringify({
     url: "https://example.supabase.co", anon: "sb_publishable_testkey123456",
     rooms: [{ room: "room-abc", token: "tok", name: "Dre", title: "Tes",
               mode: "parallel", role: storedRole, closed: false, links: {} }],
@@ -214,7 +214,7 @@ const oldSchema = (serverRole) => (fn) => {
   assert.equal($("room-close-btn").disabled, false,
     "owner buttons enabled once presence corrects the stale role");
   assert.equal($("room-leave-btn").disabled, true, "owner cannot leave");
-  const saved = JSON.parse(store.get("muse-deck.roomchat"));
+  const saved = JSON.parse(store.get("museman.roomchat"));
   assert.equal(saved.rooms[0].role, "owner", "corrected role persisted");
   calls.length = 0; toasts.length = 0;
   $("room-close-btn").click();

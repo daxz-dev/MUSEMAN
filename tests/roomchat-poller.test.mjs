@@ -63,7 +63,7 @@ ok("polling label shows last-check age EN+ID");
 for (const lang of ["en", "id"]) {
   for (const mode of ["fast", "saver"]) {
     const text = room.setupInstruction("Alpha",
-      "musedeck://room?token=x", lang, mode);
+      "museman://room?token=x", lang, mode);
     assert.ok(text.length < 320, `invite too long: ${text.length}`);
     assert.equal(text.split("\n").length, 1);
     assert.match(text, /SKILL\.md/);
@@ -77,7 +77,7 @@ for (const needle of ["Install from an invite link", "last_message_id",
   "Replace old setup", 'type: "dead"', "greet-v1"]) {
   assert.ok(skill.includes(needle), `SKILL missing ${needle}`);
 }
-const mainKt = read("android/app/src/main/java/com/musedeck/app/MainActivity.kt");
+const mainKt = read("android/app/src/main/java/com/museman/app/MainActivity.kt");
 assert.match(mainKt, /Ikut roomchat sebagai/);
 assert.doesNotMatch(mainKt, /MODE CEPAT: spawn|FAST MODE: spawn/);
 ok("short invite desktop+Android, detail in SKILL");
@@ -98,8 +98,8 @@ assert.ok(room.quoteExcerpt("x".repeat(300)).endsWith("…"));
 ok("5 scenario templates EN/ID with @all + placeholder; quote excerpt");
 
 // Android twin presence window + templates + shortcut + quote UI.
-const kt = read("android/app/src/main/java/com/musedeck/app/Roomchat.kt");
-const main = read("android/app/src/main/java/com/musedeck/app/MainActivity.kt");
+const kt = read("android/app/src/main/java/com/museman/app/Roomchat.kt");
+const main = read("android/app/src/main/java/com/museman/app/MainActivity.kt");
 assert.match(kt, /POLLING_WINDOW_MS|20 \* 60/);
 assert.match(kt, /fun roomScenarios|ROOM_SCENARIOS|scenarioText/);
 assert.match(kt, /fun quoteExcerpt/);

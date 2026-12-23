@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Muse Deck</title>
+<title>Museman</title>
 <link rel="stylesheet" href="/src/styles.css">
 </head>
 <body>
@@ -34,6 +34,10 @@
       data-i18n-aria="roomPanel" data-i18n-title="roomPanel" aria-label="Room & broadcast" title="Room & broadcast">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>
     </button>
+    <button id="rail-airoom" class="rail-btn" type="button" data-panel="airoom"
+      data-i18n-aria="airoomPanel" data-i18n-title="airoomPanel" aria-label="AI room — multi-model" title="AI room — multi-model">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5H8zM4 15h6v5H4zM14 15h6v5h-6z"/><path d="M12 9v3m0 0l-4 3m4-3l4 3"/></svg>
+    </button>
     <button id="rail-settings" class="rail-btn" type="button" data-panel="settings"
       data-i18n-aria="appBackupLock" data-i18n-title="appBackupLock" aria-label="App, backup &amp; lock" title="App, backup &amp; lock">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>
@@ -48,7 +52,10 @@
 
   <header id="topbar">
     <button id="drawer-toggle" class="icon-btn" type="button" aria-expanded="true" aria-controls="sidebar" data-i18n-aria="menuLabel" data-i18n-title="menuLabel" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <span class="app-name">Muse Deck</span>
+    <span class="app-name">Museman</span>
+    <!-- Multi-profile session switcher (model-selector style dropdown);
+         filled by src/profileswitcher.ts, never covers native views. -->
+    <div id="profile-switcher" class="switcher-slot"></div>
     <button id="ip-chip" class="ip-chip" data-i18n-title="ipChipTitle" title="Click to re-check the public IP">…</button>
     <div class="nav-btns">
       <button id="nav-back" class="icon-btn" data-i18n-aria="back" data-i18n-title="back" aria-label="Back" title="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -338,7 +345,7 @@
           <span data-i18n="notificationSoundLabel">Play a short sound with notifications</span>
         </label>
         <p class="note" data-i18n="shortcutsNote">Shortcuts: Ctrl+1…9 switch account, Ctrl+Tab next account, Ctrl+Shift+Tab previous.</p>
-        <p class="note" data-i18n="quotaNote">Muse does not offer a stable way for other apps to read account quota/credits, so Muse Deck shows session status and last active instead of inventing numbers.</p>
+        <p class="note" data-i18n="quotaNote">Muse does not offer a stable way for other apps to read account quota/credits, so Museman shows session status and last active instead of inventing numbers.</p>
         <p class="note" id="lock-note">App lock is off. While locked, account pages are hidden and account traffic is blocked until you unlock.</p>
       </details>
       <div id="warnings"></div>
@@ -402,7 +409,7 @@
             <h4 class="room-subhead" data-i18n="roomJoinLabel">Got an invite link?</h4>
             <p class="note" data-i18n="roomJoinHint">Paste the whole link you were sent. You join as the name inside the link.</p>
             <div class="room-key-row">
-              <input id="room-join-link" type="text" autocomplete="off" spellcheck="false" placeholder="musedeck://room?…">
+              <input id="room-join-link" type="text" autocomplete="off" spellcheck="false" placeholder="museman://room?…">
               <button id="room-join" class="btn btn-secondary" type="button" data-i18n="roomJoin">Join from link</button>
             </div>
             </details>
@@ -562,6 +569,90 @@
         </div>
       </div>
     </section>
+
+    <!-- Multi-AI room: one broadcast to several LLM models over the
+         user's own API keys, all reading one shared history. A full
+         page like Room; the native account webview hides while open.
+         Layout reuses the room-grid/room-card shell; dynamic lists
+         (providers, rooms, members, messages) are rendered by
+         src/airoom.ts. -->
+    <section id="panel-airoom" class="room-page hidden" data-i18n-aria="airoomPanel" aria-label="AI room — multi-model">
+      <header class="room-head">
+        <button id="airoom-back" class="btn btn-secondary" type="button" data-i18n="airoomBack">← Accounts</button>
+        <div class="room-head-main">
+          <h2 data-i18n="airoomPanel">AI room — multi-model</h2>
+          <p class="note room-subtitle" data-i18n="airoomSubtitle">Send one message to several models at once. Everyone reads the same shared history, so they can comment on and build on each other's answers.</p>
+        </div>
+        <span id="airoom-conn-pill" class="room-pill" role="status"></span>
+      </header>
+      <p id="airoom-status" class="note room-status" aria-live="polite"></p>
+      <div class="room-grid">
+        <div class="room-side">
+          <section class="room-card" aria-labelledby="ai-step1">
+            <details id="airoom-setup" open>
+              <summary><span class="room-step-num">1</span> <span id="ai-step1" data-i18n="aiProviders">AI providers</span></summary>
+              <p class="note" data-i18n="aiProvidersHint">Connect your own API keys: an OpenAI-compatible endpoint, OpenRouter, Anthropic, or Google Gemini.</p>
+              <div id="airoom-provider-list" class="airoom-provider-list"></div>
+              <button id="airoom-add-provider" class="btn btn-primary room-big-btn" type="button" data-i18n="aiAddProvider">+ Add provider</button>
+              <p class="note" data-i18n="aiKeyNote">Keys stay on this device (app local storage) and go only to their own provider endpoint.</p>
+            </details>
+          </section>
+
+          <section class="room-card" aria-labelledby="ai-step2">
+            <h3 id="ai-step2"><span class="room-step-num">2</span> <span data-i18n="aiRooms">AI rooms</span></h3>
+            <p class="note" data-i18n="aiRoomsHint">Rooms saved on this device. Tap one to open it.</p>
+            <div id="airoom-room-list" class="room-list"></div>
+            <label class="field-label" for="airoom-new-title" data-i18n="aiRoomTitle">Room title (any words you like)</label>
+            <input id="airoom-new-title" type="text" autocomplete="off" maxlength="200" data-i18n-placeholder="aiRoomTitlePh" placeholder="e.g. Code review council">
+            <button id="airoom-create" class="btn btn-primary room-big-btn" type="button" data-i18n="aiCreateRoom">Create AI room</button>
+          </section>
+
+          <section class="room-card" aria-labelledby="ai-step3">
+            <h3 id="ai-step3"><span class="room-step-num">3</span> <span data-i18n="aiCurrentRoom">Current room</span></h3>
+            <div id="airoom-current-empty"><p class="note" data-i18n="aiNoActiveRoom">No AI room is open. Pick one from the list or create a new one.</p></div>
+            <div id="airoom-current-body" class="hidden">
+              <p id="airoom-current-name" class="room-current-name"></p>
+              <label class="field-label" data-i18n="aiMembers">Models in this room</label>
+              <p class="note" data-i18n="aiMembersHint">Tick the models that join the discussion, from every connected provider.</p>
+              <div class="airoom-check-row">
+                <button id="airoom-members-all" class="bulk-link" type="button" data-i18n="aiSelectAll">Select all</button>
+                <span class="bulk-sep" aria-hidden="true">·</span>
+                <button id="airoom-members-none" class="bulk-link" type="button" data-i18n="aiSelectNone">Clear</button>
+              </div>
+              <div id="airoom-member-list" class="airoom-member-list"></div>
+              <label class="field-label" for="airoom-mode" data-i18n="aiMode">Reply order</label>
+              <select id="airoom-mode">
+                <option value="sequential" data-i18n="aiModeSeq">One after another — each model reads the previous answers</option>
+                <option value="parallel" data-i18n="aiModePar">All at once (faster, answers are independent)</option>
+              </select>
+              <label class="field-label" for="airoom-max-turns" data-i18n="aiMaxTurns">Max model replies per turn</label>
+              <input id="airoom-max-turns" type="number" min="1" max="20" step="1">
+              <p class="note" data-i18n="aiMaxTurnsHint">One broadcast never produces more replies than this, and Discuss stops at this many model messages — no endless loops, quota stays sane.</p>
+              <div class="row-gap">
+                <button id="airoom-apply" class="btn btn-primary" type="button" data-i18n="aiApplyRoom">Save room settings</button>
+                <button id="airoom-delete" class="btn btn-secondary" type="button" data-i18n="aiDeleteRoom">Delete room</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <section class="room-card room-chat-card airoom-chat-card" data-i18n-aria="airoomPanel" aria-label="AI room chat">
+          <div id="airoom-messages" class="airoom-messages" aria-live="polite"></div>
+          <p id="airoom-empty" class="note room-empty-note" data-i18n="aiEmpty">No messages yet. Send the first one — every ticked model answers with the full shared history.</p>
+          <p id="airoom-turn" class="note airoom-turn"></p>
+          <div class="room-composer airoom-composer">
+            <textarea id="airoom-input" rows="2" data-i18n-placeholder="aiComposerPh" placeholder="Message all models… (@name to address specific models, Enter to send)"></textarea>
+            <button id="airoom-send" class="btn btn-primary" type="button" data-i18n="aiSend">Send to all</button>
+          </div>
+          <div class="airoom-composer-row">
+            <button id="airoom-discuss" class="btn btn-secondary" type="button" data-i18n="aiDiscuss">Discuss (1 round)</button>
+            <button id="airoom-stop" class="btn btn-secondary hidden" type="button" data-i18n="aiStop">Stop</button>
+            <button id="airoom-clear" class="bulk-link" type="button" data-i18n="aiClearChat">Clear history</button>
+          </div>
+          <p class="note" data-i18n="aiMentionHint">Shared context: every reply above is visible to every model. @name addresses specific models only.</p>
+        </section>
+      </div>
+    </section>
     <div id="view-host">
       <div id="view-placeholder">
         <p id="placeholder-title" data-i18n="preparing">Preparing your account…</p>
@@ -609,7 +700,7 @@
       <span class="sheet-head-spacer" aria-hidden="true"></span>
     </header>
     <div class="sheet-body">
-      <p class="note sheet-note" data-i18n="decisionInboxNote">Cards Muse Deck did not auto-approve wait here. Trust a site, action type, or chat and matching cards are clicked for you next time; checkout/payment cards are never auto-clicked.</p>
+      <p class="note sheet-note" data-i18n="decisionInboxNote">Cards Museman did not auto-approve wait here. Trust a site, action type, or chat and matching cards are clicked for you next time; checkout/payment cards are never auto-clicked.</p>
       <div id="inbox-list" class="inbox-list"></div>
       <p id="inbox-empty" class="note hidden" data-i18n="decisionInboxEmpty">Nothing needs your decision right now.</p>
     </div>
@@ -631,7 +722,7 @@
 
 <div id="lock-screen" class="hidden" role="dialog" aria-modal="true" aria-labelledby="lock-title">
   <div class="lock-card">
-    <h2 id="lock-title" data-i18n="lockedTitle">Muse Deck is locked</h2>
+    <h2 id="lock-title" data-i18n="lockedTitle">Museman is locked</h2>
     <p class="note" data-i18n="lockedNote">Account pages are hidden and account traffic is blocked until you unlock.</p>
     <label class="field-label" for="lock-password" data-i18n="passwordPin">Password / PIN</label>
     <input id="lock-password" type="password" autocomplete="current-password">

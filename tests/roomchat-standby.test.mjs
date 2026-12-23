@@ -411,9 +411,9 @@ await sleep(2500);
 assert.equal(room("gone").requests, reqAfter, "requests continued after dead");
 ok("(7) dead room still exit 3, watchdog does not resurrect it");
 
-// --- (8a) invite .txt: sentence + musedeck:// link ----------------
+// --- (8a) invite .txt: sentence + museman:// link ----------------
 grant("inv", "Alpha", "tok-inv-secret");
-const link = "musedeck://room?room=inv&name=Alpha&token=tok-inv-secret" +
+const link = "museman://room?room=inv&name=Alpha&token=tok-inv-secret" +
   `&url=${encodeURIComponent(url)}&anon=anon&mode=fast`;
 const txtFile = join(tmp, "invite-alpha.txt");
 writeFileSync(txtFile,
@@ -466,7 +466,7 @@ ok("(8) invite file: .txt link + env format parsed, wins over stale env, no toke
 grant("airoom", "Robot", "tok-robot");
 postLocal("airoom", "dre", "@Robot hadir?");
 const aiTxt = join(tmp, "invite-robot.txt");
-writeFileSync(aiTxt, "setup: musedeck://room?room=airoom&name=Robot" +
+writeFileSync(aiTxt, "setup: museman://room?room=airoom&name=Robot" +
   `&token=tok-robot&url=${encodeURIComponent(url)}&anon=anon\n`);
 const aiRun = await new Promise((resolve) => {
   const p = spawn("node", [worker, "--once"], {

@@ -1,35 +1,35 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="Muse Deck — many Muse accounts, one window, one-click VPN" width="100%">
+  <img src="assets/banner.svg" alt="Museman — many Muse accounts, one window, one-click VPN" width="100%">
 </p>
 
 <p align="center">
-  <a href="https://github.com/moccalatte/muse-deck/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/moccalatte/muse-deck"></a>
+  <a href="https://github.com/moccalatte/museman/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/moccalatte/museman"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
   <img alt="Platforms: Windows, macOS, Linux, Android" src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-lightgrey">
-  <a href="https://github.com/moccalatte/muse-deck/releases"><img alt="Total downloads" src="https://img.shields.io/github/downloads/moccalatte/muse-deck/total?style=flat-square"></a>
+  <a href="https://github.com/moccalatte/museman/releases"><img alt="Total downloads" src="https://img.shields.io/github/downloads/moccalatte/museman/total?style=flat-square"></a>
 </p>
 
-**Muse Deck** keeps several [muse.ai](https://muse.ai) accounts
+**Museman** keeps several [muse.ai](https://muse.ai) accounts
 signed in side by side, each in its own isolated profile (logins never
 mix), and routes the whole app through a built-in VPN with one switch.
-Only Muse Deck uses the VPN — your other apps and your system IP stay
+Only Museman uses the VPN — your other apps and your system IP stay
 untouched.
 
 <p align="center">
-  <img src="assets/screenshot.png" alt="Muse Deck window: ultra-compact account column with the global VPN toggle on the left, account page on the right" width="900">
+  <img src="assets/screenshot.png" alt="Museman window: ultra-compact account column with the global VPN toggle on the left, account page on the right" width="900">
 </p>
 
 ## Download
 
 One release page for every platform, with one `SHA256SUMS.txt`:
-[github.com/moccalatte/muse-deck/releases/latest](https://github.com/moccalatte/muse-deck/releases/latest)
+[github.com/moccalatte/museman/releases/latest](https://github.com/moccalatte/museman/releases/latest)
 
 | Your device | File to download |
 | --- | --- |
-| Windows 10/11 | `Muse.Deck_<version>_x64-setup.exe` |
-| macOS 14+ | `Muse.Deck_<version>_aarch64.dmg` (Apple Silicon) or `_x64.dmg` (Intel) |
-| Linux x64 | `Muse.Deck_<version>_amd64.deb` or `.AppImage` |
-| Android 8.0+ | `MuseDeck-<version>-android.apk` |
+| Windows 10/11 | `Museman_<version>_x64-setup.exe` |
+| macOS 14+ | `Museman_<version>_aarch64.dmg` (Apple Silicon) or `_x64.dmg` (Intel) |
+| Linux x64 | `Museman_<version>_amd64.deb` or `.AppImage` |
+| Android 8.0+ | `Museman-<version>-android.apk` |
 
 Installers are not code-signed yet, so your OS may warn once:
 Windows **More info → Run anyway**, macOS right-click → **Open**,
@@ -43,7 +43,7 @@ from this repository's releases page, and check the file against
 
 ## How to use (5 steps)
 
-1. **Install and open Muse Deck.** Pick your language
+1. **Install and open Museman.** Pick your language
    (English / Bahasa Indonesia) and follow the short tour.
 2. **Add your accounts.** Sign in to the first one, then
    **+ Add account** for each extra account. Every account signs
@@ -132,26 +132,26 @@ from this repository's releases page, and check the file against
 **Muse says I am in the wrong country / timezone.**
 Your Muse account also stores its own timezone on Muse's side.
 Tell that Muse "change my timezone to Asia/Tokyo" (your VPN
-country), once per account. Muse Deck already makes the browser
+country), once per account. Museman already makes the browser
 report the VPN location.
 
 **How do I save a photo, video or file Muse made?**
 Tap Muse's download button, or long-press the photo/video
 (Android) → **Save to phone** / **Save, then share…**. Photos go
-to the Gallery (Pictures/Muse Deck), videos to the Gallery
-(Movies/Muse Deck), other files to Downloads. If a download is
+to the Gallery (Pictures/Museman), videos to the Gallery
+(Movies/Museman), other files to Downloads. If a download is
 ever hard to reach, ask Muse to send a download link, or share
 the file to Google Drive from **Settings → Downloads**.
 
 **My VPN provider is ExpressVPN / PIA.**
-They only offer OpenVPN configs, which Muse Deck cannot import
-yet. Use their app with split tunneling for Muse Deck, or pick
+They only offer OpenVPN configs, which Museman cannot import
+yet. Use their app with split tunneling for Museman, or pick
 a provider from the [list](docs/vpn-providers.md) — Proton VPN
 free works.
 
 **Does the VPN change my whole computer's IP?**
-No. Only Muse Deck's traffic uses it. Other apps, your browser
-and your system IP are untouched. On Android, only Muse Deck
+No. Only Museman's traffic uses it. Other apps, your browser
+and your system IP are untouched. On Android, only Museman
 enters the tunnel — but Android allows one active VPN at a
 time, so it replaces your VPN app while it is on.
 
@@ -165,7 +165,7 @@ like a password and never send it to anyone.
 
 No telemetry, no analytics, no account with us. Your Muse
 logins live in each account's isolated profile on your device.
-The only network calls Muse Deck itself makes are your VPN
+The only network calls Museman itself makes are your VPN
 tunnel, an exit-IP check, and an update check against GitHub
 Releases (which you can turn off).
 
@@ -177,7 +177,7 @@ the architecture and `AGENTS.md` for the hard rules.
 
 ## Disclaimer
 
-Muse Deck is an independent open-source project, not affiliated
+Museman is an independent open-source project, not affiliated
 with Meta. Use it in line with the terms of the services you
 access through it.
 

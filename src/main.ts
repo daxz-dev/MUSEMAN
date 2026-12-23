@@ -3,6 +3,8 @@ import { listen } from "@tauri-apps/api/event";
 import { PROVIDERS, providerById } from "./providers";
 import { applyStaticI18n, setUiLanguage, t, uiLanguage, type UiLanguage } from "./i18n";
 import { copyTextToClipboard, initRoomchat } from "./roomchat";
+import { initAiRoom } from "./airoom";
+import { initProfileSwitcher } from "./profileswitcher";
 import { shouldShowWhatsNew, WHATS_NEW_VERSION } from "./whatsnew";
 
 interface Account {
@@ -211,7 +213,7 @@ let toastTimer: number | undefined;
 // command when it exists; localStorage is the fallback store. No
 // token/quota numbers are ever shown — session + agent status only.
 
-type PanelId = "accounts" | "projects" | "route" | "privacy" | "settings" | "room";
+type PanelId = "accounts" | "projects" | "route" | "privacy" | "settings" | "room" | "airoom";
 type AccountFilter = "all" | "on" | "sleeping" | "pinned";
 type AccountSort = "name" | "recent" | "pinned";
 type AgentStatusKind = "working" | "done" | "stuck" | "waiting-approval";
@@ -280,10 +282,10 @@ function avatarColor(account: Account): string {
 }
 
 let activePanel: PanelId = "accounts";
-/** Only Room is a full page. Projects is a sidebar like
+/** Room and the AI room are full pages. Projects is a sidebar like
  *  Accounts (wider, 340px) so the Muse stays visible. */
 function isFullPagePanel(panel: PanelId): boolean {
-  return panel === "room";
+  return panel === "room" || panel === "airoom";
 }
 /** Route country code shown on every account row (e.g. "SG"),
  *  derived from the effective isolation timezone/language. */
@@ -292,7 +294,7 @@ let currentCountryCode = "";
  *  The backend snapshot carries no live RAM number, so the status
  *  strip shows this (labelled ±) or "—" — never an invented one. */
 let lastRamMb: number | null = (() => {
-  const raw = Number(storageGet("muse-deck.lastRamMb"));
+  const raw = Number(storageGet("museman.lastRamMb"));
   return Number.isFinite(raw) && raw > 0 ? raw : null;
 })();
 let accountQuery = "";
@@ -314,7 +316,7 @@ const prevAgentKind = new Map<string, AgentStatusKind>();
 const pinOverrides = new Map<string, boolean>(
   (() => {
     try {
-      const raw = JSON.parse(storageGet("muse-deck.pinnedAccounts") ?? "{}");
+      const raw = JSON.parse(storageGet("museman.pinnedAccounts") ?? "{}");
       if (Array.isArray(raw)) {
         // Older shape: a plain list of pinned ids.
         return raw
@@ -339,7 +341,7 @@ function isPinned(account: Account): boolean {
 
 function savePinOverrides() {
   storageSet(
-    "muse-deck.pinnedAccounts",
+    "museman.pinnedAccounts",
     JSON.stringify(Object.fromEntries(pinOverrides)),
   );
 }
@@ -543,7 +545,7 @@ interface ActivityEntry {
 }
 const activityLog: ActivityEntry[] = (() => {
   try {
-    const raw = JSON.parse(storageGet("muse-deck.activityLog") ?? "[]");
+    const raw = JSON.parse(storageGet("museman.activityLog") ?? "[]");
     if (!Array.isArray(raw)) return [];
     return raw
       .filter((e) => e && typeof e.at === "number" && typeof e.key === "string")
@@ -557,7 +559,7 @@ function logActivity(key: string, vars?: Record<string, string | number>) {
   activityLog.unshift({ at: Date.now(), key, vars });
   if (activityLog.length > 40) activityLog.length = 40;
   storageSet(
-    "muse-deck.activityLog",
+    "museman.activityLog",
     JSON.stringify(activityLog.filter((e) => e.key)),
   );
   renderActivityLog();
@@ -786,7 +788,7 @@ function sidebarVisible(): boolean {
  * closing a modal opened from the drawer cannot resurrect the page
  * over the still-open drawer.
  */
-document.addEventListener("musedeck-findbar", () => syncNativeViewsHidden());
+document.addEventListener("museman-findbar", () => syncNativeViewsHidden());
 function syncNativeViewsHidden() {
   const hidden =
     modalOpen ||
@@ -813,6 +815,7 @@ function syncDrawer() {
   app.classList.toggle("sidebar-collapsed", !narrow && !sidebarOpenPref);
   app.classList.toggle("drawer-open", narrow && drawerOpen && !isFullPagePanel(activePanel));
   app.classList.toggle("room-open", activePanel === "room");
+  app.classList.toggle("airoom-open", activePanel === "airoom");
   app.classList.toggle("projects-open", activePanel === "projects");
   $("drawer-scrim").classList.toggle("hidden", !(narrow && drawerOpen && !isFullPagePanel(activePanel)));
   const toggle = $<HTMLButtonElement>("drawer-toggle");
@@ -870,7 +873,7 @@ function toggleSidebar() {
 function setPanel(panel: PanelId) {
   activePanel = panel;
   if (isFullPagePanel(panel)) drawerOpen = false;
-  for (const id of ["accounts", "projects", "route", "privacy", "settings", "room"] as PanelId[]) {
+  for (const id of ["accounts", "projects", "route", "privacy", "settings", "room", "airoom"] as PanelId[]) {
     $(`panel-${id}`).classList.toggle("hidden", id !== panel);
   }
   syncDrawer();
@@ -932,6 +935,7 @@ function wireRail() {
   });
   $("topbar-settings").addEventListener("click", () => showPanel("settings"));
   $("room-back").addEventListener("click", () => showPanel("accounts"));
+  $("airoom-back").addEventListener("click", () => showPanel("accounts"));
   $("status-route").addEventListener("click", () => showPanel("route"));
   $("status-ram").addEventListener("click", () => showPanel("settings"));
   $("status-download").addEventListener("click", () => showPanel("settings"));
@@ -1320,7 +1324,7 @@ function render(snap: Snapshot, force = false) {
   const langSelect = $<HTMLSelectElement>("set-ui-language");
   if (force || document.activeElement !== langSelect) langSelect.value = lang;
   applyTheme(snap.theme);
-  $("version-note").textContent = `Muse Deck v${snap.version} · Rust + Tauri`;
+  $("version-note").textContent = `Museman v${snap.version} · Rust + Tauri`;
   $("version-note").title = t("diagnosticsTitle");
 
   const dot = $("route-dot");
@@ -1824,7 +1828,7 @@ function showImportFlow(target?: VpnProfileMeta) {
 function showDiagnostics() {
   const snap = snapshot;
   const lines = [
-    `Muse Deck v${snap?.version ?? "?"}`,
+    `Museman v${snap?.version ?? "?"}`,
     `Route: ${snap?.route.kind ?? "?"} · phase: ${snap?.phase ?? "?"}`,
     `Accounts: ${snap?.accounts.length ?? 0} · VPN profiles: ${snap?.profiles.length ?? 0} · alt profiles: ${snap?.altProfiles.length ?? 0}`,
     `Startup error file: ${snap?.startupErrorFile ?? "none"}`,
@@ -4873,7 +4877,7 @@ function wireEvents() {
       // restarts, labelled ± because it ages.
       if (report.afterMb !== null && report.afterMb > 0) {
         lastRamMb = report.afterMb;
-        storageSet("muse-deck.lastRamMb", String(report.afterMb));
+        storageSet("museman.lastRamMb", String(report.afterMb));
         if (snapshot) renderStatusStrip(snapshot);
       }
     } catch (error) {
@@ -5417,7 +5421,7 @@ async function endTour() {
       // again for this version. localStorage is a belt-and-braces
       // copy in case the store write ever fails.
       try {
-        localStorage.setItem("muse-deck.whatsNewSeen", WHATS_NEW_VERSION);
+        localStorage.setItem("museman.whatsNewSeen", WHATS_NEW_VERSION);
       } catch { /* storage unavailable; the Rust store is primary */ }
       render(
         await invoke<Snapshot>("mark_whats_new_seen", { version: WHATS_NEW_VERSION }),
@@ -5427,7 +5431,7 @@ async function endTour() {
       // The regular tour already covered the new features, so a
       // new user must not get the What's-new tour on next launch.
       try {
-        localStorage.setItem("muse-deck.whatsNewSeen", WHATS_NEW_VERSION);
+        localStorage.setItem("museman.whatsNewSeen", WHATS_NEW_VERSION);
       } catch { /* see above */ }
       render(
         await invoke<Snapshot>("mark_whats_new_seen", { version: WHATS_NEW_VERSION }),
@@ -5551,6 +5555,8 @@ async function main() {
   wireDrawer();
   wireRail();
   initRoomchat(() => (snapshot?.accounts ?? []).map((a) => ({ ...a, active: a.id === snapshot?.activeAccountId })), toast);
+  initProfileSwitcher(() => (snapshot?.accounts ?? []).map((a) => ({ ...a, active: a.id === snapshot?.activeAccountId })), toast);
+  initAiRoom(toast);
   setPanel("accounts");
   wireOnboarding();
   await listen<Snapshot>("state-changed", (event) => render(event.payload));
@@ -5596,7 +5602,7 @@ async function main() {
         initial.whatsNewSeenVersion ??
         (() => {
           try {
-            return localStorage.getItem("muse-deck.whatsNewSeen");
+            return localStorage.getItem("museman.whatsNewSeen");
           } catch {
             return null;
           }

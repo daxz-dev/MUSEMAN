@@ -195,7 +195,7 @@ pub fn start_server(forwarder_proxy_url: String) -> Result<u16, String> {
 const PAGE_HTML: &str = r#"<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Muse Deck leak test</title>
+<title>Museman leak test</title>
 <style>
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0;padding:32px;background:#f5f5f7;color:#1d1d1f}
 .card{max-width:640px;margin:0 auto;background:#fff;border-radius:20px;padding:28px;box-shadow:0 8px 32px rgba(0,0,0,.08)}

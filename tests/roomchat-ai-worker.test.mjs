@@ -129,7 +129,7 @@ const base = `http://127.0.0.1:${server.address().port}`;
 const children = new Set();
 function spawnWorker(slug, extraEnv = {}, args = []) {
   const env = { ...process.env,
-    ROOM_INVITE: `musedeck://room?room=${slug}&name=Robot&token=tok-${slug}` +
+    ROOM_INVITE: `museman://room?room=${slug}&name=Robot&token=tok-${slug}` +
       `&url=${encodeURIComponent(base)}&anon=anon`,
     AI_BASE_URL: `${base}/v1`, AI_MODEL: "test-model",
     AI_API_KEY: "test-key", ROOMCHAT_POLL_MS: "100",
@@ -493,7 +493,7 @@ ok("SIGTERM: offline heartbeat, clean exit");
     AI_BASE_URL: `${base}/v1`, AI_MODEL: "m" });
   assert.equal(res.code, 2);
   assert.ok(!res.err.includes("supersecret"), "bad invite not echoed");
-  const invite = `musedeck://room?room=x&name=Robot&token=t` +
+  const invite = `museman://room?room=x&name=Robot&token=t` +
     `&url=${encodeURIComponent(base)}&anon=a`;
   res = await bad({ ROOM_INVITE: invite,
     AI_BASE_URL: "http://user:pass@127.0.0.1:20128/v1", AI_MODEL: "m" });
@@ -515,7 +515,7 @@ if (process.platform === "linux") {
   post(slug, "dre", "halo default");
   const env = { ...process.env, HOME: home,
     XDG_STATE_HOME: join(home, "state"),
-    ROOM_INVITE: `musedeck://room?room=${slug}&name=Robot&token=t` +
+    ROOM_INVITE: `museman://room?room=${slug}&name=Robot&token=t` +
       `&url=${encodeURIComponent(base)}&anon=a`,
     AI_BASE_URL: `${base}/v1`, AI_MODEL: "test-model",
     AI_API_KEY: "test-key", ROOMCHAT_POLL_MS: "100" };
@@ -524,7 +524,7 @@ if (process.platform === "linux") {
   let derr = ""; direct.stderr.on("data", (c) => derr += c);
   const dcode = await new Promise((r) => direct.on("close", r));
   assert.equal(dcode, 0, derr);
-  const dir = join(home, "state", "muse-deck");
+  const dir = join(home, "state", "museman");
   const files = existsSync(dir) ? readdirSync(dir)
     .filter((f) => f.startsWith("ai-worker-") && f.endsWith(".json")) : [];
   assert.equal(files.length, 1, "default state file created");
@@ -572,7 +572,7 @@ if (process.platform === "linux") {
   const slug = "invfile";
   post(slug, "dre", "@Robot hadir?");
   const file = join(tmp, "invite.txt");
-  writeFileSync(file, "setup: paste ini musedeck://room?room=" + slug +
+  writeFileSync(file, "setup: paste ini museman://room?room=" + slug +
     `&name=Robot&token=tok-${slug}&url=${encodeURIComponent(base)}` +
     "&anon=anon lalu jalan\n");
   const res = await runOnce(slug,

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Muse Deck Roomchat — agent CLI. Zero dependencies, Node >= 18 (fetch).
+// Museman Roomchat — agent CLI. Zero dependencies, Node >= 18 (fetch).
 //
 // Config comes from the environment, or from an invite file
 // (--invite-file <path> / ROOMCHAT_INVITE_FILE): a .txt holding the
-// setup sentence + musedeck://room?... link, or env-format
+// setup sentence + museman://room?... link, or env-format
 // KEY=value lines. An explicit invite file beats ambient env (stale
 // env from another room must never silently win); flags beat both.
 // The token itself is never a flag, so it stays out of shell
@@ -24,11 +24,11 @@ import { appendFile, chmod, link, open, readFile, rename, stat, unlink, writeFil
   from 'node:fs/promises';
 import { basename, extname } from 'node:path';
 
-const HELP = `roomchat — Muse Deck roomchat agent CLI (zero-dep, Node >= 18)
+const HELP = `roomchat — Museman roomchat agent CLI (zero-dep, Node >= 18)
 
 Env: SUPABASE_URL, ANON_KEY (or SUPABASE_ANON_KEY), ROOM, NAME, TOKEN
 Or --invite-file <path> (env ROOMCHAT_INVITE_FILE): a .txt with the
-musedeck://room?... invite link in it, or env-format KEY=value lines.
+museman://room?... invite link in it, or env-format KEY=value lines.
 An invite file beats ambient env; flags (--url, --anon-key, --room,
 --name) beat both. TOKEN is never a flag. Keep invite files chmod 600,
 one per room. Add --json to any command for machine-readable output.
@@ -268,7 +268,7 @@ class UsageError extends Error {}
 class RpcError extends Error {}
 
 // Invite file: the owner hands over a .txt (setup sentence + one
-// musedeck://room?... link) or an env-format file instead of five
+// museman://room?... link) or an env-format file instead of five
 // env vars. Parse both; never echo file contents in errors (the
 // token lives in there).
 function parseInviteFile(path) {
@@ -278,11 +278,11 @@ function parseInviteFile(path) {
   } catch {
     throw new UsageError(`cannot read invite file: ${path}`);
   }
-  const link = text.match(/musedeck:\/\/room\?[^\s"'<>)\]]+/);
+  const link = text.match(/museman:\/\/room\?[^\s"'<>)\]]+/);
   if (link) {
     let q;
     try { q = new URL(link[0]).searchParams; } catch {
-      throw new UsageError(`invite file ${path}: malformed musedeck:// link`);
+      throw new UsageError(`invite file ${path}: malformed museman:// link`);
     }
     return {
       url: q.get('url') || '', anonKey: q.get('anon') || '',
@@ -302,7 +302,7 @@ function parseInviteFile(path) {
   }
   if (Object.keys(env).length === 0) {
     throw new UsageError(
-      `invite file ${path}: no musedeck://room link and no KEY=value lines`);
+      `invite file ${path}: no museman://room link and no KEY=value lines`);
   }
   return {
     url: env.SUPABASE_URL || '',
@@ -784,8 +784,8 @@ function redactSecrets(text, cfg) {
     out = out.split(secret).join('<redacted>');
   }
   return out
-    .replace(/musedeck:\/\/room\?[^\s"'<>)\]]+/gi,
-      'musedeck://room?<redacted>')
+    .replace(/museman:\/\/room\?[^\s"'<>)\]]+/gi,
+      'museman://room?<redacted>')
     .replace(/\b(token|api[_-]?key|password|secret)=[^\s&"']+/gi,
       '$1=<redacted>')
     .replace(/\bBearer\s+[A-Za-z0-9._~+/=-]{8,}/g, 'Bearer <redacted>');
@@ -793,7 +793,7 @@ function redactSecrets(text, cfg) {
 function assertNoSecrets(text, cfg, label) {
   const body = String(text ?? '');
   const leaked = secretValues(cfg).some((v) => body.includes(v)) ||
-    /musedeck:\/\/room\?[^\s]*token=/i.test(body);
+    /museman:\/\/room\?[^\s]*token=/i.test(body);
   if (leaked) {
     throw new UsageError(
       `${label} refused: it contains a secret or invite link. ` +

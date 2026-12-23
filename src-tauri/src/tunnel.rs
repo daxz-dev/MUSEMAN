@@ -21,7 +21,7 @@ pub struct Tunnel {
     pub socks_port: u16,
     pub health_port: u16,
     config_path: PathBuf,
-    /// Windows job object with kill-on-close: if Muse Deck exits or
+    /// Windows job object with kill-on-close: if Museman exits or
     /// crashes without running `stop()` (tray Quit, process kill),
     /// the OS terminates wireproxy with it. An orphaned sidecar
     /// keeps `wireproxy.exe` locked, which made the next installer
@@ -195,11 +195,11 @@ fn drain_pipe<R: Read + Send + 'static>(
 }
 
 /// Locate a bundled sidecar binary across dev and packaged layouts.
-/// `name` is "wireproxy" or "xray"; `MUSE_DECK_<NAME>` may point at a
+/// `name` is "wireproxy" or "xray"; `MUSEMAN_<NAME>` may point at a
 /// local build for smoke tests.
 pub fn sidecar_path(app: &tauri::AppHandle, name: &str) -> Result<PathBuf, String> {
     use tauri::Manager;
-    let env_key = format!("MUSE_DECK_{}", name.to_ascii_uppercase());
+    let env_key = format!("MUSEMAN_{}", name.to_ascii_uppercase());
     if let Ok(from_env) = std::env::var(&env_key) {
         let p = PathBuf::from(from_env);
         if p.exists() {
@@ -223,7 +223,7 @@ pub fn sidecar_path(app: &tauri::AppHandle, name: &str) -> Result<PathBuf, Strin
         candidates.push(resource_dir.join("binaries").join(&exe_name));
     }
     // Dev layout: src-tauri/binaries/wireproxy-<target-triple>[.exe]
-    let triple = env!("MUSE_DECK_TARGET_TRIPLE");
+    let triple = env!("MUSEMAN_TARGET_TRIPLE");
     let dev_name = if cfg!(windows) {
         format!("{name}-{triple}.exe")
     } else {
@@ -240,7 +240,7 @@ pub fn sidecar_path(app: &tauri::AppHandle, name: &str) -> Result<PathBuf, Strin
         }
     }
     Err(format!(
-        "The bundled route engine ({name}) was not found. Reinstall Muse Deck, or run `npm run fetch:{name}` in a source checkout."
+        "The bundled route engine ({name}) was not found. Reinstall Museman, or run `npm run fetch:{name}` in a source checkout."
     ))
 }
 
@@ -568,7 +568,7 @@ mod tests {
 
     #[test]
     fn secret_config_is_unique_and_owner_only() {
-        let dir = std::env::temp_dir().join(format!("muse-deck-tunnel-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("museman-tunnel-{}", uuid::Uuid::new_v4()));
         let first = write_secret_config(&dir, "wireproxy", "conf", "secret-a").unwrap();
         let second = write_secret_config(&dir, "wireproxy", "conf", "secret-b").unwrap();
         assert_ne!(first, second);
@@ -585,7 +585,7 @@ mod tests {
 
     #[test]
     fn stale_engine_configs_are_cleaned_up() {
-        let dir = std::env::temp_dir().join(format!("muse-deck-tunnel-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("museman-tunnel-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("wireproxy-abc.conf"), "secret").unwrap();
         std::fs::write(dir.join("xray-abc.json"), "secret").unwrap();
@@ -636,18 +636,18 @@ mod tests {
         assert!(hooks.contains("!macro NSIS_HOOK_PREINSTALL"));
         assert!(hooks.contains("!macro NSIS_HOOK_PREUNINSTALL"));
         // Both binaries that can hold install files open.
-        assert!(hooks.contains("muse-deck.exe"));
+        assert!(hooks.contains("museman.exe"));
         assert!(hooks.contains("wireproxy.exe"));
         assert!(hooks.contains("xray.exe"));
         // Scoped to the install folder: another app's wireproxy
         // must never be killed.
         assert!(hooks.contains("StartsWith($$dir"));
-        assert!(hooks.contains("MUSE_DECK_INSTALL_DIRS"));
+        assert!(hooks.contains("MUSEMAN_INSTALL_DIRS"));
         // Graceful first, force only after a wait.
         assert!(hooks.contains("CloseMainWindow"));
         assert!(hooks.contains("Stop-Process"));
         // Failure speaks human, not file paths.
-        assert!(hooks.contains("Close Muse Deck (including its tray icon), then click Retry."));
+        assert!(hooks.contains("Close Museman (including its tray icon), then click Retry."));
         // And the config actually wires the hooks in.
         let config = include_str!("../tauri.conf.json");
         assert!(config.contains("\"installerHooks\":\"windows/installer-hooks.nsh\""));

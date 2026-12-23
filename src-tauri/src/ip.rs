@@ -13,12 +13,12 @@ const ENDPOINTS: &[&str] = &[
     "https://icanhazip.com",
 ];
 
-/// Smoke-test override: `MUSE_DECK_IP_PROBE_URL` may point the probe
+/// Smoke-test override: `MUSEMAN_IP_PROBE_URL` may point the probe
 /// at a loopback http echo server (same guard as the home-URL
 /// override). Never honoured for non-loopback or https URLs, so a
 /// stray environment variable cannot redirect IP checks elsewhere.
 fn probe_endpoints() -> Vec<String> {
-    if let Ok(raw) = std::env::var("MUSE_DECK_IP_PROBE_URL") {
+    if let Ok(raw) = std::env::var("MUSEMAN_IP_PROBE_URL") {
         if let Ok(url) = url::Url::parse(&raw) {
             let loopback = matches!(url.host_str(), Some("127.0.0.1") | Some("localhost"));
             if url.scheme() == "http" && loopback {
@@ -48,7 +48,7 @@ fn probe_with_timeouts(
     let mut builder = ureq::AgentBuilder::new()
         .timeout_connect(Duration::from_secs(connect_secs))
         .timeout_read(Duration::from_secs(read_secs))
-        .user_agent("MuseDeck/0.1 (+https://github.com/moccalatte/muse-deck)");
+        .user_agent("Museman/0.1 (+https://github.com/moccalatte/museman)");
     if let Some(url) = proxy_url {
         let proxy =
             ureq::Proxy::new(url).map_err(|e| format!("Proxy address is not valid: {e}"))?;
@@ -98,7 +98,7 @@ pub fn probe_location(proxy_url: &str, ip: &str) -> Option<String> {
         .timeout_connect(Duration::from_secs(4))
         .timeout_read(Duration::from_secs(5))
         .proxy(proxy)
-        .user_agent("MuseDeck/0.1 (+https://github.com/moccalatte/muse-deck)")
+        .user_agent("Museman/0.1 (+https://github.com/moccalatte/museman)")
         .build();
     let body = read_capped(
         agent.get(&format!("https://ipwho.is/{ip}")).call().ok()?,
